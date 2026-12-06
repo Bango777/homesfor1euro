@@ -1330,7 +1330,7 @@ footer { background: var(--p-footer) !important; }
   <div class="disclaimer-box">
     <div class="disclaimer-head">
       <i class="ti ti-info-circle"></i>
-      <h2 data-i18n="disc_title">Avviso importante — Limitazione di responsabilità</h2>
+      <h2 data-i18n="disc_title">Prima di iniziare</h2>
     </div>
     <div class="disclaimer-body">
       <p data-i18n-html="disc_p1">Le informazioni sui bandi presenti su <strong>homesfor1euro.com</strong> sono raccolte da fonti pubbliche e aggiornate periodicamente dal nostro sistema automatico.</p>
@@ -1338,12 +1338,12 @@ footer { background: var(--p-footer) !important; }
       <p data-i18n-html="disc_p3"><strong>homesfor1euro.com non si assume alcuna responsabilità</strong> per errori o omissioni. Verifica sempre i dati direttamente presso il comune e consulta un professionista abilitato prima di procedere.</p>
       <div class="disclaimer-check">
         <input type="checkbox" id="disclaimerCheck" onchange="toggleDisclaimer()">
-        <label for="disclaimerCheck" data-i18n="disc_checklabel">Ho letto e compreso l'avviso. Sono consapevole che le informazioni hanno valore indicativo.</label>
+        <label for="disclaimerCheck" data-i18n="disc_checklabel">Ho letto e ho capito.</label>
       </div>
     </div>
     <div class="disclaimer-foot">
       <span class="disclaimer-hint" data-i18n="disc_hint"></span>
-      <button id="btnDisclaimer" onclick="acceptDisclaimer()" disabled data-i18n="disc_btn">Accetto e continuo</button>
+      <button id="btnDisclaimer" onclick="acceptDisclaimer()" disabled data-i18n="disc_btn">Entra nel sito</button>
     </div>
   </div>
 </div>
@@ -1353,7 +1353,7 @@ footer { background: var(--p-footer) !important; }
   <a class="nav-logo" href="#"><img src="img/logo.png" style="height:52px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.25));" alt="homesfor1euro logo">homes<em>for1euro</em>.com</a>
   <div class="nav-links">
     <a href="#come-funziona" data-i18n="nav_how">Come funziona</a>
-    <a href="#immobili" data-i18n="nav_properties">Immobili</a>
+    <a href="#immobili" data-i18n="nav_properties">Comuni</a>
     <a href="#faq" data-i18n="nav_faq">FAQ</a>
     <a href="#contatti" data-i18n="nav_contacts">Contatti</a>
   </div>
@@ -1381,21 +1381,21 @@ footer { background: var(--p-footer) !important; }
   <div class="hero">
     <div class="hero-content">
       <img src="img/logo.png" style="height:110px;width:auto;margin-bottom:1.5rem;display:block;filter:drop-shadow(0 4px 24px rgba(0,0,0,0.4));margin-bottom:1.5rem;display:block;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.92) 48%,rgba(255,255,255,0.3) 65%,rgba(255,255,255,0) 80%);padding:6px;" alt="homesfor1euro logo">
-      <div class="hero-eyebrow" data-i18n="hero_eyebrow">Aggiornato ogni mese · 77 comuni · 14 regioni</div>
+      <div class="hero-eyebrow" data-i18n="hero_eyebrow">Dati verificati sulle fonti ufficiali · dicembre 2026</div>
       <h1 data-i18n-html="hero_h1">La tua casa<br>nei borghi italiani<br><span>a 1 euro</span></h1>
-      <p class="hero-desc" data-i18n="hero_desc">Tutti i bandi attivi in Italia, aggiornati automaticamente ogni mese. Mappa interattiva, alert in tempo reale, schede complete con foto e contatti.</p>
+      <p class="hero-desc" data-i18n="hero_desc">Le iniziative «case a 1 euro» dei comuni italiani, controllate una per una sui siti ufficiali. Stato dell'iniziativa, collegamento alla fonte e contatti del comune: gratis e senza registrazione.</p>
       <div class="hero-actions">
         <button class="btn-lg" onclick="document.getElementById('immobili').scrollIntoView({behavior:'smooth'})">
-          <i class="ti ti-map-2"></i> <span data-i18n="hero_cta1">Esplora i borghi</span>
+          <i class="ti ti-map-2"></i> <span data-i18n="hero_cta1">Esplora i comuni</span>
         </button>
         <button class="btn-lg-ghost" onclick="document.getElementById('come-funziona').scrollIntoView({behavior:'smooth'})">
-          <i class="ti ti-info-circle"></i> <span data-i18n="hero_cta2">Attiva alert gratuiti</span>
+          <i class="ti ti-info-circle"></i> <span data-i18n="hero_cta2">Come funziona</span>
         </button>
       </div>
       <div class="hero-stats">
-        <div class="hero-stat"><div class="n" id="stat-tot">–</div><div class="l" data-i18n="stat1">immobili attivi</div></div>
+        <div class="hero-stat"><div class="n" id="stat-tot">–</div><div class="l" data-i18n="stat1">iniziative attive</div></div>
         <div class="hero-stat"><div class="n" id="stat-reg">–</div><div class="l" data-i18n="stat2">regioni</div></div>
-        <div class="hero-stat"><div class="n" data-i18n="stat3_val">dic '26</div><div class="l" data-i18n="stat3">aggiornato</div></div>
+        <div class="hero-stat"><div class="n" data-i18n="stat3_val">dic '26</div><div class="l" data-i18n="stat3">ultimo controllo</div></div>
       </div>
     </div>
     <div class="hero-visual">
@@ -1405,7 +1405,7 @@ footer { background: var(--p-footer) !important; }
           <div class="badge-dot"></div>
           <div>
             <div class="badge-text" id="badgeText"></div>
-            <div class="badge-sub" data-i18n="badge_sub"></div>
+            <div class="badge-sub" data-i18n="badge_sub">Verificati sui siti ufficiali</div>
           </div>
         </div>
       </div>
@@ -1420,31 +1420,31 @@ footer { background: var(--p-footer) !important; }
   <div class="section">
     <div class="section-eyebrow" data-i18n="how_eyebrow">Il processo</div>
     <h2 class="section-title" data-i18n="how_title">Come acquistare una casa a 1 euro</h2>
-    <p class="section-desc" data-i18n="how_desc">Il prezzo è simbolico, il processo è reale. Ecco i quattro passi per diventare proprietario di un borgo italiano.</p>
+    <p class="section-desc" data-i18n="how_desc">Il prezzo è simbolico, il processo è reale. Ecco i quattro passi per diventare proprietario di una casa in un borgo italiano.</p>
     <div class="steps">
       <div class="step">
         <div class="step-num">01</div>
         <div class="step-icon"><i class="ti ti-search"></i></div>
         <h3 data-i18n="step1_title">Trova il tuo borgo</h3>
-        <p data-i18n="step1_desc">Usa la mappa e i filtri per trovare l'immobile giusto per te. Filtra per regione, superficie, stato del bando.</p>
+        <p data-i18n="step1_desc">Usa la mappa e i filtri per trovare il comune giusto per te. Ogni scheda indica lo stato dell'iniziativa e la data dell'ultimo controllo.</p>
       </div>
       <div class="step">
         <div class="step-num">02</div>
         <div class="step-icon"><i class="ti ti-building-community"></i></div>
         <h3 data-i18n="step2_title">Contatta il comune</h3>
-        <p data-i18n="step2_desc">Ogni scheda ha i recapiti diretti dell'ufficio tecnico del comune. Con il piano premium li hai subito.</p>
+        <p data-i18n="step2_desc">Ogni scheda porta alla pagina ufficiale e ai contatti del comune. Il comune è l'unico interlocutore: noi non facciamo intermediazione.</p>
       </div>
       <div class="step">
         <div class="step-num">03</div>
         <div class="step-icon"><i class="ti ti-file-text"></i></div>
         <h3 data-i18n="step3_title">Presenta domanda</h3>
-        <p data-i18n="step3_desc">Visita l'immobile, presenta il progetto di ristrutturazione entro 6-12 mesi dall'acquisto.</p>
+        <p data-i18n="step3_desc">Visita l'immobile e presenta la domanda secondo le regole del bando: ogni comune ha le sue.</p>
       </div>
       <div class="step">
         <div class="step-num">04</div>
         <div class="step-icon"><i class="ti ti-home-check"></i></div>
         <h3 data-i18n="step4_title">Ristruttura e vivi</h3>
-        <p data-i18n="step4_desc">Completa i lavori con maestranze locali entro 3 anni. Il borgo rinasce, tu hai casa tua.</p>
+        <p data-i18n="step4_desc">Rispetta i tempi del bando per progetto e lavori, di solito circa tre anni. Il borgo rinasce, tu hai casa tua.</p>
       </div>
     </div>
   </div>
@@ -1455,9 +1455,9 @@ footer { background: var(--p-footer) !important; }
 <!-- IMMOBILI -->
 <section id="immobili" class="immobili-section">
   <div class="immobili-inner">
-    <div class="section-eyebrow" data-i18n="prop_eyebrow">Bandi attivi</div>
-    <h2 class="section-title" data-i18n="prop_title">I comuni</h2>
-    <p class="prop-desc" data-i18n="prop_desc"></p>
+    <div class="section-eyebrow" data-i18n="prop_eyebrow">Censimento dicembre 2026</div>
+    <h2 class="section-title" data-i18n="prop_title">I comuni con un'iniziativa «case a 1 euro»</h2>
+    <p class="prop-desc" data-i18n="prop_desc">Ogni scheda è verificata sul sito ufficiale del comune. «Iniziativa attiva»: atti o pagine recenti del comune. «In verifica»: il progetto esiste e stiamo chiedendo al comune se è ancora aperto.</p>
     <div class="filters-bar">
       <input class="filter-input" type="text" id="searchInput" oninput="filterCards()">
       <span class="filter-pill active" id="fAll" onclick="setFilter('tutti',this)">Tutti</span>
@@ -1501,28 +1501,28 @@ footer { background: var(--p-footer) !important; }
     <div class="footer-top">
       <div>
         <a class="footer-logo" href="#" style="display:flex;align-items:center;gap:8px;"><img src="img/logo.png" style="height:52px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.25));" alt="homesfor1euro logo">homes<em>for1euro</em>.com</a>
-        <p class="footer-desc" data-i18n="footer_desc">Il portale italiano dei borghi. Aggiornato automaticamente ogni mese dal nostro sistema AI. Dati verificati, contatti diretti, zero intermediari.</p>
+        <p class="footer-desc" data-i18n="footer_desc">Il portale indipendente delle case a 1 euro nei borghi italiani. Dati verificati sulle fonti ufficiali, contatti diretti dei comuni, nessun intermediario.</p>
       </div>
       <div class="footer-col">
         <h4 data-i18n="footer_nav">Navigazione</h4>
         <a href="#come-funziona" data-i18n="nav_how">Come funziona</a>
-        <a href="#immobili" data-i18n="nav_properties">Immobili</a>
+        <a href="#immobili" data-i18n="nav_properties">Comuni</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </div>
       <div class="footer-col">
         <h4 data-i18n="footer_legal">Legale</h4>
-        <a onclick="openPrivacy()" data-i18n="footer_privacy">Privacy Policy</a>
+        <a onclick="openPrivacy()" data-i18n="footer_privacy">Privacy</a>
         <a onclick="showDisclaimerAgain()" data-i18n="footer_disclaimer">Disclaimer</a>
       </div>
       <div class="footer-col">
         <h4 data-i18n="footer_contacts">Contatti</h4>
         <a href="mailto:info@homesfor1euro.com">info@homesfor1euro.com</a>
         <a href="mailto:info@homesfor1euro.com?subject=Segnalazione%20bando" data-i18n="footer_report">Segnala un bando</a>
-        <a href="mailto:info@homesfor1euro.com?subject=Comune" data-i18n="footer_comune">Sei un comune?</a>
+        <a href="mailto:info@homesfor1euro.com?subject=Comune" data-i18n="footer_comune">Sei un comune? Scrivici</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <span class="footer-copy" data-i18n="footer_copy">© 2026 homesfor1euro.com · Aggiornato giugno 2026 · Dati a scopo informativo</span>
+      <span class="footer-copy" data-i18n="footer_copy">© 2026 homesfor1euro.com · Dati verificati a dicembre 2026 · Informazioni a scopo indicativo</span>
       <div class="footer-links">
         <a onclick="openPrivacy()">Privacy</a>
       </div>
