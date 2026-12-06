@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="homesfor1euro.com — Trova la tua casa nei borghi italiani a prezzo simbolico. Bandi aggiornati, mappa interattiva, alert in tempo reale.">
+<title>homesfor1euro.com · Case a 1 euro nei borghi italiani</title>
+<link rel="icon" href="img/favicon.png">
+<meta name="description" content="Le iniziative «case a 1 euro» dei comuni italiani, verificate sui siti ufficiali.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --clay: #2E4A7A;
+  --clay-light: #E8EDF5;
+  --clay-dark: #1B2B4B;
+  --stone: #1A1F2E;
+  --stone-mid: #4A5060;
+  --stone-light: #8A909A;
+  --cream: #F8F7F3;
+  --cream-dark: #EFECEA;
+  --cream-darker: #E0DDD4;
+  --white: #FFFFFF;
+  --gold: #D4A843;
+  --gold-light: #F5E8C0;
+  --gold-dark: #A07820;
+  --green: #2E4A7A;
+  --green-bg: #E8EDF5;
+  --amber: #A07820;
+  --amber-bg: #F5E8C0;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--cream);
+  color: var(--stone);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+
+/* ── LANG SWITCHER ── */
+.lang-switcher {
+  position: relative;
+  margin-left: 12px;
+}
+.lang-btn {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 0.5px solid var(--cream-darker);
+  background: none; color: var(--stone);
+  cursor: pointer; transition: background .15s;
+}
+.lang-btn:hover { background: var(--cream-dark); }
+.lang-flag { font-size: 16px; line-height: 1; }
+.lang-dropdown {
+  display: none;
+  position: absolute; top: calc(100% + 6px); right: 0;
+  background: white;
+  border: 0.5px solid var(--cream-darker);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(0,0,0,.10);
+  min-width: 160px;
+  z-index: 2000;
+  overflow: hidden;
+}
+.lang-dropdown.open { display: block; }
+.lang-option {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  font-size: 13px; font-weight: 500;
+  color: var(--stone); cursor: pointer;
+  transition: background .1s;
+}
+.lang-option:hover { background: var(--cream); }
+.lang-option.active { background: var(--cream-dark); font-weight: 600; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  background: rgba(250,248,245,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid var(--cream-darker);
+  height: 60px;
+  display: flex; align-items: center;
+  padding: 0 2rem;
+  gap: 2rem;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--stone); text-decoration: none;
+  flex-shrink: 0;
+}
+.nav-logo em { color: var(--clay); font-style: normal; }
+.nav-links {
+  display: flex; gap: 1.5rem; align-items: center;
+  flex: 1;
+}
+.nav-links a {
+  font-size: 13px; color: var(--stone-mid);
+  text-decoration: none; font-weight: 500;
+  transition: color .15s;
+}
+.nav-links a:hover { color: var(--stone); }
+.nav-right { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-shrink: 0; }
+.btn-ghost {
+  font-size: 13px; font-weight: 500; padding: 7px 16px;
+  border-radius: var(--radius); border: 0.5px solid var(--cream-darker);
+  background: none; color: var(--stone); cursor: pointer;
+  transition: background .15s;
+}
+.btn-ghost:hover { background: var(--cream-dark); }
+.btn-primary {
+  font-size: 13px; font-weight: 600; padding: 8px 18px;
+  border-radius: var(--radius); border: none;
+  background: var(--clay); color: white; cursor: pointer;
+  transition: background .15s;
+}
+.btn-primary:hover { background: var(--clay-dark); }
+
+/* ── HERO ── */
+.hero {
+  padding: 140px 2rem 80px;
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+}
+.hero-eyebrow {
+  font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #D4A843 !important;
+  margin-bottom: 1rem; opacity: 1 !important;
+}
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 700; line-height: 1.1;
+  color: var(--stone); margin-bottom: 1.25rem;
+}
+.hero h1 span { color: var(--clay); }
+.hero-desc {
+  font-size: 16px; color: var(--stone-mid);
+  line-height: 1.75; margin-bottom: 2rem;
+  max-width: 480px;
+}
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-lg {
+  font-size: 15px; font-weight: 600; padding: 13px 28px;
+  border-radius: var(--radius-lg); border: none;
+  background: var(--clay); color: white; cursor: pointer;
+  display: flex; align-items: center; gap: 7px;
+  transition: background .15s, transform .1s;
+}
+.btn-lg:hover { background: var(--clay-dark); transform: translateY(-1px); }
+.btn-lg-ghost {
+  font-size: 15px; font-weight: 500; padding: 13px 24px;
+  border-radius: var(--radius-lg); border: 1.5px solid var(--cream-darker);
+  background: none; color: var(--stone); cursor: pointer;
+  display: flex; align-items: center; gap: 7px;
+  transition: border-color .15s;
+}
+.btn-lg-ghost:hover { border-color: var(--stone-light); }
+
+.hero-stats {
+  display: flex; gap: 2rem; margin-top: 2.5rem;
+  padding-top: 2rem; border-top: 0.5px solid var(--cream-darker);
+}
+.hero-stat .n {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 700; color: var(--stone);
+}
+.hero-stat .l { font-size: 12px; color: var(--stone-light); margin-top: 2px; }
+
+.hero-visual {
+  position: relative;
+}
+.hero-map-placeholder {
+  background: var(--cream-dark);
+  border-radius: var(--radius-xl);
+  border: 0.5px solid var(--cream-darker);
+  height: 420px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative;
+}
+#heroMap { width: 100%; height: 100%; border-radius: var(--radius-xl); }
+.hero-badge {
+  position: absolute; bottom: 20px; left: 20px;
+  background: white; border-radius: var(--radius-lg);
+  padding: 12px 16px; box-shadow: 0 4px 24px rgba(0,0,0,.10);
+  display: flex; align-items: center; gap: 10px;
+}
+.badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #3B6D11; flex-shrink: 0; }
+.badge-text { font-size: 12px; font-weight: 500; color: var(--stone); }
+.badge-sub { font-size: 11px; color: var(--stone-light); }
+
+/* ── SEZIONE COME FUNZIONA ── */
+.section { padding: 80px 2rem; max-width: 1100px; margin: 0 auto; }
+.section-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--clay); margin-bottom: .75rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700; color: var(--stone);
+  margin-bottom: 1rem; max-width: 600px;
+}
+.section-desc { font-size: 16px; color: var(--stone-mid); max-width: 560px; line-height: 1.75; }
+
+.steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 24px; margin-top: 3rem;
+}
+.step {
+  background: var(--white);
+  border: 0.5px solid var(--cream-darker);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  position: relative;
+}
+.step-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 700;
+  color: var(--clay-light); margin-bottom: .75rem;
+  line-height: 1;
+}
+.step-icon {
+  width: 40px; height: 40px; border-radius: var(--radius);
+  background: var(--clay-light);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--clay); font-size: 20px; margin-bottom: 1rem;
+}
+.step h3 { font-size: 15px; font-weight: 600; margin-bottom: .4rem; }
+.step p { font-size: 13px; color: var(--stone-mid); line-height: 1.6; }
+
+/* ── IMMOBILI ── */
+.immobili-section {
+  background: var(--white);
+  border-top: 0.5px solid var(--cream-darker);
+  border-bottom: 0.5px solid var(--cream-darker);
+  padding: 80px 2rem;
+}
+.immobili-inner { max-width: 1100px; margin: 0 auto; }
+.filters-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  margin: 2rem 0 1.5rem;
+}
+.filter-pill {
+  font-size: 13px; font-weight: 500; padding: 6px 14px;
+  border-radius: 20px; border: 0.5px solid var(--cream-darker);
+  background: var(--cream); color: var(--stone-mid);
+  cursor: pointer; transition: all .15s;
+}
+.filter-pill:hover, .filter-pill.active {
+  background: var(--stone); color: white; border-color: var(--stone);
+}
+.filter-input {
+  flex: 1; min-width: 200px; height: 36px;
+  padding: 0 12px; border-radius: var(--radius);
+  border: 0.5px solid var(--cream-darker);
+  background: var(--cream); color: var(--stone);
+  font-size: 13px; font-family: inherit;
+}
+.filter-input:focus { outline: none; border-color: var(--clay); }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--cream);
+  border: 0.5px solid var(--cream-darker);
+  border-radius: var(--radius-lg); overflow: hidden;
+  cursor: pointer; transition: border-color .15s, transform .1s;
+}
+.card:hover { border-color: var(--stone-light); transform: translateY(-2px); }
+.card-thumb {
+  height: 140px; background: var(--cream-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px; position: relative; overflow: hidden;
+}
+.card-thumb img {
+  width: 100%; height: 100%; object-fit: cover;
+  position: absolute; inset: 0;
+}
+.card-thumb .lock-overlay {
+  position: absolute; inset: 0;
+  background: rgba(44,41,37,0.5);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(3px);
+}
+.lock-overlay i { font-size: 28px; color: white; }
+.status-badge {
+  position: absolute; top: 10px; right: 10px;
+  font-size: 11px; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px;
+}
+.status-open { background: var(--green-bg); color: var(--clay); }
+.status-closing { background: var(--amber-bg); color: var(--amber); }
+.status-closed { background: var(--cream-darker); color: var(--stone-mid); }
+.card-body { padding: 12px 14px; }
+.card-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.card-reg { font-size: 12px; color: var(--stone-light); margin-bottom: 8px; }
+.card-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag {
+  font-size: 11px; padding: 2px 8px;
+  border-radius: 20px; background: var(--cream-dark);
+  color: var(--stone-mid);
+}
+.card-foot {
+  padding: 10px 14px;
+  border-top: 0.5px solid var(--cream-darker);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.card-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: var(--gold);
+}
+.card-cta {
+  font-size: 12px; color: var(--stone-light);
+  display: flex; align-items: center; gap: 3px;
+}
+.premium-card {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, var(--cream) 0%, #FDF9F0 100%);
+}
+.premium-label {
+  position: absolute; top: 10px; left: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: .5px;
+  text-transform: uppercase; padding: 3px 8px;
+  background: var(--gold); color: white; border-radius: 20px;
+}
+
+/* ── PIANI ── */
+.piani-section { padding: 80px 2rem; }
+.piani-inner { max-width: 900px; margin: 0 auto; }
+.piani-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px; margin-top: 3rem;
+}
+.piano {
+  border-radius: var(--radius-xl);
+  padding: 2rem; position: relative; overflow: hidden;
+}
+.piano-free {
+  background: var(--white);
+  border: 0.5px solid var(--cream-darker);
+}
+.piano-premium {
+  background: var(--stone);
+  color: white;
+}
+.piano-badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 1.5rem;
+}
+.piano-free .piano-badge { background: var(--cream-dark); color: var(--stone-mid); }
+.piano-premium .piano-badge { background: var(--clay); color: white; }
+.piano-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px; font-weight: 700; line-height: 1;
+  margin-bottom: .25rem;
+}
+.piano-premium .piano-price { color: white; }
+.piano-period { font-size: 13px; color: var(--stone-light); margin-bottom: 2rem; }
+.piano-premium .piano-period { color: rgba(255,255,255,.6); }
+.piano-features { list-style: none; margin-bottom: 2rem; }
+.piano-features li {
+  font-size: 14px; padding: 8px 0;
+  border-bottom: 0.5px solid var(--cream-darker);
+  display: flex; align-items: center; gap: 8px;
+}
+.piano-premium .piano-features li { border-color: rgba(255,255,255,.1); color: rgba(255,255,255,.85); }
+.piano-features li i { font-size: 16px; flex-shrink: 0; }
+.piano-free .piano-features li .check { color: var(--green); }
+.piano-free .piano-features li .cross { color: var(--stone-light); }
+.piano-premium .piano-features li .check { color: #A8D97A; }
+.piano-cta {
+  width: 100%; padding: 13px; border-radius: var(--radius-lg);
+  font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+  transition: all .15s;
+}
+.piano-free .piano-cta {
+  background: var(--cream-dark); color: var(--stone);
+  border: 1.5px solid var(--cream-darker);
+}
+.piano-free .piano-cta:hover { background: var(--cream-darker); }
+.piano-premium .piano-cta {
+  background: var(--gold); color: white;
+}
+.piano-premium .piano-cta:hover { background: var(--clay-dark); }
+.primo-mese {
+  text-align: center; font-size: 13px;
+  color: rgba(255,255,255,.7); margin-top: .75rem;
+}
+.piano-accent {
+  position: absolute; top: -40px; right: -40px;
+  width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(196,80,10,.15);
+}
+
+/* ── LOGIN MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 2000;
+  background: rgba(44,41,37,.6); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white); border-radius: var(--radius-xl);
+  max-width: 420px; width: 100%; overflow: hidden;
+  max-height: 90vh; max-height: 90dvh;
+  display: flex; flex-direction: column;
+}
+.modal-head {
+  padding: 1.5rem 1.5rem 1rem;
+  border-bottom: 0.5px solid var(--cream-darker);
+  flex-shrink: 0;
+}
+.modal-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700;
+}
+.modal-head p { font-size: 13px; color: var(--stone-mid); margin-top: 4px; }
+.modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; min-height: 0; }
+.form-group { margin-bottom: 1rem; }
+.form-group label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--stone-mid); margin-bottom: 5px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.form-group input, .form-group select {
+  width: 100%; height: 42px; padding: 0 12px;
+  border: 1.5px solid var(--cream-darker);
+  border-radius: var(--radius); background: var(--cream);
+  color: var(--stone); font-size: 14px; font-family: inherit;
+  transition: border-color .15s;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none; border-color: var(--clay);
+}
+.modal-submit {
+  width: 100%; padding: 13px; border-radius: var(--radius-lg);
+  font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+  background: var(--clay); color: white; margin-top: .5rem;
+  transition: background .15s;
+}
+.modal-submit:hover { background: var(--clay-dark); }
+.modal-footer {
+  text-align: center; font-size: 13px;
+  color: var(--stone-mid); margin-top: 1rem;
+}
+.modal-footer a { color: var(--clay); cursor: pointer; }
+.modal-close {
+  float: right; background: none; border: none;
+  font-size: 20px; cursor: pointer; color: var(--stone-light);
+}
+.divider {
+  display: flex; align-items: center; gap: .75rem;
+  margin: 1rem 0; color: var(--stone-light); font-size: 12px;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 0.5px; background: var(--cream-darker);
+}
+.btn-google {
+  width: 100%; padding: 11px; border-radius: var(--radius-lg);
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  border: 1.5px solid var(--cream-darker); background: white;
+  color: var(--stone); display: flex; align-items: center;
+  justify-content: center; gap: 8px;
+}
+
+/* ── ALERT SECTION ── */
+.alert-section {
+  background: var(--stone); color: white;
+  padding: 80px 2rem;
+}
+.alert-inner {
+  max-width: 700px; margin: 0 auto; text-align: center;
+}
+.alert-inner h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 4vw, 40px); font-weight: 700;
+  margin-bottom: 1rem;
+}
+.alert-inner p { color: rgba(255,255,255,.7); font-size: 16px; margin-bottom: 2rem; }
+.alert-form {
+  display: flex; gap: 8px; max-width: 460px; margin: 0 auto;
+}
+.alert-input {
+  flex: 1; height: 48px; padding: 0 16px;
+  border-radius: var(--radius-lg); border: none;
+  background: rgba(255,255,255,.1); color: white;
+  font-size: 14px; font-family: inherit;
+}
+.alert-input::placeholder { color: rgba(255,255,255,.4); }
+.alert-input:focus { outline: none; background: rgba(255,255,255,.15); }
+.alert-btn {
+  height: 48px; padding: 0 24px;
+  border-radius: var(--radius-lg); border: none;
+  background: var(--clay); color: white;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  white-space: nowrap;
+}
+.alert-tags {
+  display: flex; gap: 8px; justify-content: center;
+  flex-wrap: wrap; margin-top: 1.5rem;
+}
+.alert-tag {
+  font-size: 12px; padding: 4px 12px;
+  border-radius: 20px; border: 0.5px solid rgba(255,255,255,.2);
+  color: rgba(255,255,255,.6); cursor: pointer;
+  transition: all .15s;
+}
+.alert-tag:hover, .alert-tag.active {
+  background: rgba(255,255,255,.1); color: white;
+  border-color: rgba(255,255,255,.4);
+}
+
+/* ── FAQ ── */
+.faq-section { padding: 80px 2rem; }
+.faq-inner { max-width: 720px; margin: 0 auto; }
+.faq-item {
+  border-bottom: 0.5px solid var(--cream-darker);
+  overflow: hidden;
+}
+.faq-q {
+  width: 100%; text-align: left; padding: 1.25rem 0;
+  background: none; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 500; color: var(--stone);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; font-family: inherit;
+}
+.faq-q i { font-size: 18px; color: var(--stone-light); transition: transform .2s; flex-shrink: 0; }
+.faq-q.open i { transform: rotate(180deg); }
+.faq-a {
+  font-size: 14px; color: var(--stone-mid);
+  line-height: 1.75; padding-bottom: 1.25rem;
+  display: none;
+}
+.faq-a.open { display: block; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--stone); color: white;
+  padding: 3rem 2rem 2rem;
+}
+.footer-inner { max-width: 1100px; margin: 0 auto; }
+.footer-top {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 2rem; margin-bottom: 2.5rem;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 700; color: white;
+  text-decoration: none; display: block; margin-bottom: .75rem;
+}
+.footer-logo em { color: var(--clay); font-style: normal; }
+.footer-desc { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.7; }
+.footer-col h4 {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: rgba(255,255,255,.4);
+  margin-bottom: 1rem;
+}
+.footer-col a {
+  display: block; font-size: 13px; color: rgba(255,255,255,.65);
+  text-decoration: none; margin-bottom: .5rem; cursor: pointer;
+  transition: color .15s;
+}
+.footer-col a:hover { color: white; }
+.footer-bottom {
+  border-top: 0.5px solid rgba(255,255,255,.1);
+  padding-top: 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-copy { font-size: 12px; color: rgba(255,255,255,.35); }
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a {
+  font-size: 12px; color: rgba(255,255,255,.35);
+  text-decoration: none; cursor: pointer;
+}
+.footer-links a:hover { color: rgba(255,255,255,.7); }
+
+/* ── DISCLAIMER BANNER ── */
+#disclaimerOverlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(44,41,37,.75); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.disclaimer-box {
+  background: var(--white); border-radius: var(--radius-xl);
+  max-width: 540px; width: 100%; overflow: hidden;
+  max-height: 90vh; max-height: 90dvh;
+  display: flex; flex-direction: column;
+}
+.disclaimer-head {
+  background: var(--clay); padding: 1.25rem 1.5rem;
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.disclaimer-head h2 { font-size: 16px; font-weight: 600; color: white; }
+.disclaimer-head i { font-size: 20px; color: white; flex-shrink: 0; }
+.disclaimer-body { padding: 1.5rem; overflow-y: auto; flex: 1; min-height: 0; }
+.disclaimer-body p { font-size: 13px; color: var(--stone-mid); line-height: 1.75; margin-bottom: .75rem; }
+.disclaimer-check {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 1.25rem 0; padding: 12px 14px;
+  background: var(--cream); border-radius: var(--radius);
+  border: 0.5px solid var(--cream-darker);
+}
+.disclaimer-check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--clay); cursor: pointer; flex-shrink: 0; }
+.disclaimer-check label { font-size: 13px; color: var(--stone); line-height: 1.5; cursor: pointer; }
+.disclaimer-foot {
+  padding: 1rem 1.5rem;
+  border-top: 0.5px solid var(--cream-darker);
+  display: flex; justify-content: flex-end; gap: 8px; align-items: center;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.disclaimer-hint { font-size: 11px; color: var(--stone-light); margin-right: auto; }
+#btnDisclaimer {
+  padding: 9px 20px; border-radius: var(--radius-lg);
+  font-size: 13px; font-weight: 600; border: none; cursor: not-allowed;
+  background: var(--cream-darker); color: var(--stone-light);
+  transition: all .2s;
+}
+#btnDisclaimer.ready { background: var(--clay); color: white; cursor: pointer; }
+
+/* ── COOKIE ── */
+#cookieBanner {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 3000;
+  background: var(--stone); color: white;
+  padding: 1rem 2rem;
+  display: none; align-items: center; gap: 1rem; flex-wrap: wrap;
+  border-top: 2px solid var(--clay);
+}
+#cookieBanner p { font-size: 13px; color: rgba(255,255,255,.8); flex: 1; min-width: 240px; }
+#cookieBanner a { color: var(--clay-light); cursor: pointer; }
+.cookie-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.cookie-accept {
+  background: var(--clay); color: white; border: none;
+  padding: 8px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.cookie-reject {
+  background: rgba(255,255,255,.1); color: white; border: none;
+  padding: 8px 14px; border-radius: var(--radius); font-size: 13px; cursor: pointer;
+}
+
+/* ── UTILITY ── */
+.divider-full {
+  border: none; border-top: 0.5px solid var(--cream-darker);
+  margin: 0;
+}
+.text-center { text-align: center; }
+.mt-2 { margin-top: 2rem; }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 768px) {
+  .hero { grid-template-columns: 1fr; gap: 2rem; padding: 100px 1rem 60px; }
+  .hero-visual { display: none; }
+  .steps { grid-template-columns: 1fr 1fr !important; }
+  .piani-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  nav { padding: 0 1rem; height: auto !important; min-height: 64px; }
+  .nav-links { display: none; }
+  .alert-form { flex-direction: column; }
+  .nav-right { gap: 8px !important; }
+  .nav-right .btn-ghost { display: none; }
+  .lang-dropdown { right: -8px; }
+  .disclaimer-box, .modal { max-height: 88vh; max-height: 88dvh; }
+  .disclaimer-head h2 { font-size: 14px; }
+  .nav-logo img { height: 36px !important; }
+  .nav-logo { font-size: 15px !important; gap: 6px !important; }
+}
+@media(max-width: 600px) {
+  .steps { grid-template-columns: 1fr !important; }
+}
+@media(max-width: 480px) {
+  .footer-top { grid-template-columns: 1fr; }
+  .cards-grid { grid-template-columns: 1fr !important; }
+  .nav-logo img { height: 32px !important; }
+  .nav-logo { font-size: 13px !important; gap: 5px !important; }
+  .hero h1 { font-size: 30px !important; }
+  .filter-pills { flex-wrap: wrap; }
+}
+
+
+/* ══ THEME OVERRIDES ══ */
+nav {
+  background: rgba(27,43,75,0.97) !important;
+  border-bottom: 0.5px solid rgba(255,255,255,0.08) !important;
+}
+.nav-logo { color: white !important; display: flex !important; align-items: center !important; gap: 10px !important; }
+.nav-logo em { color: #D4A843 !important; }
+.nav-links a { color: rgba(255,255,255,0.7) !important; }
+.nav-links a:hover { color: white !important; }
+.btn-ghost { border-color: rgba(255,255,255,0.25) !important; color: white !important; background: none !important; }
+.btn-ghost:hover { background: rgba(255,255,255,0.1) !important; }
+.btn-primary { background: #D4A843 !important; color: white !important; }
+.btn-primary:hover { background: #A07820 !important; }
+.lang-btn { border-color: rgba(255,255,255,0.25) !important; color: white !important; background: none !important; }
+.lang-btn:hover { background: rgba(255,255,255,0.1) !important; }
+.lang-dropdown { background: white !important; }
+.lang-option { color: #1A1F2E !important; }
+.lang-option:hover { background: #F8F7F3 !important; }
+.lang-option.active { background: #E8EDF5 !important; }
+
+/* Hero */
+section:has(#heroMap), section:first-of-type {
+  background: linear-gradient(135deg, #111d33 0%, #1B2B4B 55%, #2E4A7A 100%) !important;
+}
+.hero-eyebrow { color: #D4A843 !important; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+.hero h1 { color: white !important; }
+.hero h1 span { color: #D4A843 !important; }
+.hero-desc { color: rgba(255,255,255,0.72) !important; }
+.hero-stats { border-top-color: rgba(255,255,255,0.15) !important; }
+.hero-stat .n { color: white !important; }
+.hero-stat .l { color: rgba(255,255,255,0.5) !important; }
+.hero-badge { background: rgba(255,255,255,0.95) !important; }
+.btn-lg { background: #D4A843 !important; color: white !important; }
+.btn-lg:hover { background: #A07820 !important; }
+.btn-lg-ghost { border-color: rgba(255,255,255,0.35) !important; color: white !important; background: rgba(255,255,255,0.08) !important; }
+.btn-lg-ghost:hover { background: rgba(255,255,255,0.15) !important; }
+
+/* Body background slightly warm */
+body { background: #F8F7F3 !important; }
+
+/* Sections alternating */
+#come-funziona { background: #F8F7F3 !important; }
+.immobili-section { background: #EFF1F7 !important; }
+.piani-section { background: #F8F7F3 !important; }
+
+/* Eyebrows */
+.section-eyebrow { color: #2E4A7A !important; background: #E8EDF5 !important; padding: 3px 10px !important; border-radius: 20px !important; display: inline-block !important; }
+
+/* Steps */
+.step { background: white !important; border-color: #E0DDD4 !important; }
+.step-num { color: #E8EDF5 !important; }
+.step-icon i { color: #2E4A7A !important; }
+.step h3 { color: #1A1F2E !important; }
+
+/* Cards */
+.card { background: white !important; border-color: #E0DDD4 !important; }
+.card:hover { border-color: #D4A843 !important; box-shadow: 0 8px 32px rgba(212,168,67,0.15) !important; }
+.card-price { color: #D4A843 !important; }
+.card-cta { color: #2E4A7A !important; }
+.card-name { color: #1A1F2E !important; }
+.status-open { background: #E8EDF5 !important; color: #1B2B4B !important; }
+.status-closing { background: #F5E8C0 !important; color: #A07820 !important; }
+.filter-pill { background: white !important; border-color: #E0DDD4 !important; color: #4A5060 !important; }
+.filter-pill.active { background: #1B2B4B !important; color: white !important; border-color: #1B2B4B !important; }
+.filter-pill:hover { border-color: #2E4A7A !important; color: #2E4A7A !important; }
+.filter-input { border-color: #E0DDD4 !important; background: white !important; }
+
+/* Plans */
+.piani-grid { gap: 24px !important; }
+.piano { background: white !important; border-color: #E0DDD4 !important; }
+.piano-premium { background: linear-gradient(145deg, #111d33, #1B2B4B) !important; }
+.piano-badge { background: #E8EDF5 !important; color: #1B2B4B !important; font-weight: 600 !important; }
+.piano-premium .piano-badge { background: #D4A843 !important; color: white !important; }
+.piano-price { color: #1B2B4B !important; }
+.piano-premium .piano-price { color: white !important; }
+.piano-period { color: #8A909A !important; }
+.piano-premium .piano-period { color: rgba(255,255,255,0.6) !important; }
+.piano-features li { color: #4A5060 !important; border-color: #EFF1F7 !important; }
+.piano-premium .piano-features li { color: rgba(255,255,255,0.85) !important; border-color: rgba(255,255,255,0.1) !important; }
+.piano-features .check { color: #2E4A7A !important; }
+.piano-premium .piano-features .check { color: #D4A843 !important; }
+.piano-features .cross { color: #C0C5D0 !important; }
+.piano-cta { background: #2E4A7A !important; color: white !important; }
+.piano-cta:hover { background: #1B2B4B !important; }
+.piano-premium .piano-cta { background: #D4A843 !important; }
+.piano-premium .piano-cta:hover { background: #A07820 !important; }
+.piano-accent { background: #D4A843 !important; }
+.primo-mese { color: rgba(255,255,255,0.55) !important; }
+
+/* Alert section */
+.alert-section { background: linear-gradient(135deg, #111d33, #1B2B4B, #2E4A7A) !important; }
+.alert-btn { background: #D4A843 !important; color: white !important; }
+.alert-btn:hover { background: #A07820 !important; }
+.alert-tag { border-color: rgba(255,255,255,0.3) !important; color: rgba(255,255,255,0.7) !important; }
+.alert-tag.active { background: #D4A843 !important; border-color: #D4A843 !important; color: white !important; }
+.alert-input { background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.2) !important; color: white !important; }
+
+/* FAQ */
+.faq-section { background: #EFF1F7 !important; }
+.faq-item { border-color: #E0DDD4 !important; }
+.faq-q { color: #1A1F2E !important; }
+.faq-q.open { color: #2E4A7A !important; }
+.faq-q i { color: #2E4A7A !important; }
+.faq-a { color: #4A5060 !important; }
+
+/* Professionisti */
+#professionisti { background: #F0F2F8 !important; }
+
+/* Footer */
+footer { background: #0D1526 !important; }
+.footer-logo em { color: #D4A843 !important; }
+.footer-logo { color: white !important; }
+.footer-desc { color: rgba(255,255,255,0.55) !important; }
+.footer-col h4 { color: white !important; }
+.footer-col a { color: rgba(255,255,255,0.55) !important; }
+.footer-col a:hover { color: white !important; }
+.footer-copy { color: rgba(255,255,255,0.35) !important; }
+.footer-links a { color: rgba(255,255,255,0.35) !important; }
+
+/* Modals */
+.modal { background: white !important; }
+.modal-head { border-color: #E0DDD4 !important; }
+.modal-head h2 { color: #1A1F2E !important; }
+.modal-head p { color: #8A909A !important; }
+.modal-submit { background: #2E4A7A !important; color: white !important; }
+.modal-submit:hover { background: #1B2B4B !important; }
+.btn-google { border-color: #E0DDD4 !important; color: #1A1F2E !important; }
+.divider { color: #8A909A !important; }
+.divider::before, .divider::after { border-color: #E0DDD4 !important; }
+label { color: #4A5060 !important; }
+
+/* Disclaimer */
+.disclaimer-overlay { background: rgba(17,29,51,0.92) !important; }
+#btnDisclaimer.ready { background: #2E4A7A !important; }
+
+/* Cookie banner */
+#cookieBanner { background: #1B2B4B !important; color: white !important; }
+.cookie-accept { background: #D4A843 !important; color: white !important; }
+.cookie-reject { border-color: rgba(255,255,255,0.3) !important; color: white !important; }
+
+/* Dividers */
+.divider-full { border-color: #E0DDD4 !important; }
+
+
+/* ══ CARD ENHANCEMENTS ══ */
+.card {
+  background: white !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 20px rgba(27,43,75,0.10), 0 1px 4px rgba(27,43,75,0.08) !important;
+  transition: transform .18s, box-shadow .18s !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+.card::before {
+  content: '';
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, #1B2B4B, #2E4A7A, #D4A843);
+  position: absolute;
+  top: 0; left: 0; right: 0;
+}
+.card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 12px 40px rgba(27,43,75,0.18), 0 2px 8px rgba(212,168,67,0.15) !important;
+  border: none !important;
+}
+.card-thumb {
+  background: linear-gradient(135deg, #EFF1F7, #E8EDF5) !important;
+  height: 130px !important;
+  font-size: 52px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+}
+.card-body {
+  padding: 14px 16px 8px !important;
+}
+.card-name {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #1A1F2E !important;
+  margin-bottom: 3px !important;
+}
+.card-reg {
+  font-size: 12px !important;
+  color: #8A909A !important;
+  margin-bottom: 10px !important;
+}
+.card-tags {
+  display: flex !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+  margin-bottom: 4px !important;
+}
+.tag {
+  background: #EFF1F7 !important;
+  color: #2E4A7A !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 3px 9px !important;
+  border-radius: 20px !important;
+  border: none !important;
+}
+.card-foot {
+  padding: 10px 16px 14px !important;
+  border-top: 0.5px solid #EFF1F7 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+.card-price {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: #D4A843 !important;
+}
+.card-cta {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #2E4A7A !important;
+  background: #E8EDF5 !important;
+  padding: 5px 12px !important;
+  border-radius: 20px !important;
+}
+.status-badge {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  border-radius: 20px !important;
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+}
+.cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  gap: 20px !important;
+}
+
+
+/* ══ STEP CARDS ENHANCEMENT (base) ══ */
+.step {
+  background: linear-gradient(145deg, #1B2B4B, #2E4A7A) !important;
+  border: none !important;
+  border-radius: 18px !important;
+  padding: 1.75rem 1.5rem !important;
+  box-shadow: 0 6px 24px rgba(27,43,75,0.18) !important;
+  transition: transform .18s, box-shadow .18s !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+.step::after {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: rgba(212,168,67,0.08);
+}
+.step:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 12px 36px rgba(27,43,75,0.28) !important;
+}
+.step-num {
+  font-family: 'Playfair Display', serif !important;
+  font-size: 48px !important;
+  font-weight: 700 !important;
+  color: #D4A843 !important;
+  line-height: 1 !important;
+  margin-bottom: .5rem !important;
+  opacity: 0.9 !important;
+}
+.step-icon {
+  width: 44px !important;
+  height: 44px !important;
+  background: rgba(212,168,67,0.15) !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-bottom: 1rem !important;
+}
+.step-icon i {
+  color: #D4A843 !important;
+  font-size: 22px !important;
+}
+.step h3 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: white !important;
+  margin-bottom: .6rem !important;
+}
+.step p {
+  font-size: 13px !important;
+  color: rgba(255,255,255,0.65) !important;
+  line-height: 1.6 !important;
+}
+
+
+/* ══ CARD PHOTO THUMB ══ */
+.card-thumb {
+  height: 160px !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+.card-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transition: transform .3s !important;
+}
+.card:hover .card-thumb img {
+  transform: scale(1.05) !important;
+}
+
+
+/* ══ IMMERSIVE CARDS ══ */
+.cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+  gap: 24px !important;
+}
+.card {
+  background: white !important;
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 24px rgba(27,43,75,0.12) !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: transform .2s, box-shadow .2s !important;
+  position: relative !important;
+}
+.card::before { display: none !important; }
+.card:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: 0 16px 48px rgba(27,43,75,0.22) !important;
+}
+.card-thumb {
+  position: relative !important;
+  height: 200px !important;
+  overflow: hidden !important;
+  background: #1B2B4B !important;
+}
+.card-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+  transition: transform .4s !important;
+}
+.card:hover .card-thumb img {
+  transform: scale(1.07) !important;
+}
+.card-emoji {
+  display: none;
+  width: 100% !important;
+  height: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 56px !important;
+  position: absolute !important;
+  top: 0; left: 0 !important;
+  background: linear-gradient(135deg, #1B2B4B, #2E4A7A) !important;
+}
+.card-photo-overlay {
+  position: absolute !important;
+  bottom: 0; left: 0; right: 0 !important;
+  padding: 40px 16px 14px !important;
+  background: linear-gradient(to top, rgba(10,18,35,0.92) 0%, rgba(10,18,35,0.4) 60%, transparent 100%) !important;
+}
+.card-overlay-name {
+  font-family: 'Playfair Display', serif !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: white !important;
+  line-height: 1.2 !important;
+  margin-bottom: 4px !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4) !important;
+}
+.card-overlay-reg {
+  font-size: 12px !important;
+  color: rgba(255,255,255,0.75) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.status-badge {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(4px) !important;
+  z-index: 2 !important;
+}
+.status-open {
+  background: rgba(46,74,122,0.85) !important;
+  color: white !important;
+}
+.status-closing {
+  background: rgba(212,168,67,0.9) !important;
+  color: white !important;
+}
+.status-closed {
+  background: rgba(80,80,80,0.85) !important;
+  color: white !important;
+}
+.card-body {
+  padding: 14px 16px 6px !important;
+}
+.card-tags {
+  display: flex !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+.tag {
+  background: #EFF1F7 !important;
+  color: #2E4A7A !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  border-radius: 20px !important;
+}
+.card-foot {
+  padding: 10px 16px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  border-top: 0.5px solid #EFF1F7 !important;
+  margin-top: 10px !important;
+}
+.card-price {
+  font-family: 'Playfair Display', serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #D4A843 !important;
+}
+.card-cta {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #2E4A7A !important;
+  background: #EFF1F7 !important;
+  padding: 6px 14px !important;
+  border-radius: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition: background .15s !important;
+}
+.card:hover .card-cta {
+  background: #2E4A7A !important;
+  color: white !important;
+}
+
+
+/* ══ NAV LOGO BIGGER ══ */
+nav {
+  height: 72px !important;
+}
+.nav-logo {
+  font-size: 24px !important;
+  gap: 12px !important;
+}
+
+
+/* ══ LANGUAGE PALETTES ══ */
+body[data-lang="it"] {
+  --p-nav: #1B2B4B;
+  --p-nav2: #111d33;
+  --p-hero1: #111d33;
+  --p-hero2: #1B2B4B;
+  --p-hero3: #2E4A7A;
+  --p-accent: #D4A843;
+  --p-accent-dark: #A07820;
+  --p-accent-light: #F5E8C0;
+  --p-primary: #2E4A7A;
+  --p-primary-dark: #1B2B4B;
+  --p-primary-light: #E8EDF5;
+  --p-footer: #0D1526;
+  --p-section-alt: #EFF1F7;
+  --p-card-hover: rgba(212,168,67,0.15);
+}
+body[data-lang="en"] {
+  --p-nav: #1a3a2a;
+  --p-nav2: #0f2518;
+  --p-hero1: #0f2518;
+  --p-hero2: #1a3a2a;
+  --p-hero3: #2d6a4f;
+  --p-accent: #c8b560;
+  --p-accent-dark: #9a8a30;
+  --p-accent-light: #f0e8c0;
+  --p-primary: #2d6a4f;
+  --p-primary-dark: #1a3a2a;
+  --p-primary-light: #d4ead8;
+  --p-footer: #0a1e12;
+  --p-section-alt: #eef4ef;
+  --p-card-hover: rgba(200,181,96,0.15);
+}
+body[data-lang="de"] {
+  --p-nav: #1c1c1c;
+  --p-nav2: #0a0a0a;
+  --p-hero1: #0a0a0a;
+  --p-hero2: #1c1c1c;
+  --p-hero3: #c0392b;
+  --p-accent: #e8b800;
+  --p-accent-dark: #b08800;
+  --p-accent-light: #fdf0b0;
+  --p-primary: #c0392b;
+  --p-primary-dark: #8b0000;
+  --p-primary-light: #fde8e6;
+  --p-footer: #050505;
+  --p-section-alt: #f5f0f0;
+  --p-card-hover: rgba(232,184,0,0.15);
+}
+body[data-lang="zh"] {
+  --p-nav: #8b0000;
+  --p-nav2: #5a0000;
+  --p-hero1: #5a0000;
+  --p-hero2: #8b0000;
+  --p-hero3: #c0392b;
+  --p-accent: #FFD700;
+  --p-accent-dark: #cc9900;
+  --p-accent-light: #fff8cc;
+  --p-primary: #c0392b;
+  --p-primary-dark: #8b0000;
+  --p-primary-light: #fde8e6;
+  --p-footer: #2d0000;
+  --p-section-alt: #fff5f5;
+  --p-card-hover: rgba(255,215,0,0.2);
+}
+body[data-lang="ar"] {
+  --p-nav: #1a472a;
+  --p-nav2: #0d2a18;
+  --p-hero1: #0d2a18;
+  --p-hero2: #1a472a;
+  --p-hero3: #2e7d32;
+  --p-accent: #C9A84C;
+  --p-accent-dark: #9a7820;
+  --p-accent-light: #f5e8c0;
+  --p-primary: #2e7d32;
+  --p-primary-dark: #1a472a;
+  --p-primary-light: #d4ead8;
+  --p-footer: #081508;
+  --p-section-alt: #eef4ef;
+  --p-card-hover: rgba(201,168,76,0.15);
+}
+
+/* Apply palette variables to elements */
+nav {
+  background: rgba(var(--p-nav-rgb, 27,43,75), 0.97) !important;
+}
+nav, .nav-dynamic { background-color: var(--p-nav) !important; opacity: 0.97; }
+nav { background: var(--p-nav) !important; }
+.btn-primary { background: var(--p-accent) !important; }
+.btn-primary:hover { background: var(--p-accent-dark) !important; }
+.btn-lg { background: var(--p-accent) !important; }
+.btn-lg:hover { background: var(--p-accent-dark) !important; }
+.hero-eyebrow { color: var(--p-accent) !important; }
+.hero h1 span { color: var(--p-accent) !important; }
+.nav-logo em { color: var(--p-accent) !important; }
+.footer-logo em { color: var(--p-accent) !important; }
+.card-price { color: var(--p-accent) !important; }
+.card-cta { color: var(--p-primary) !important; background: var(--p-primary-light) !important; }
+.card:hover .card-cta { background: var(--p-primary) !important; color: white !important; }
+.piano-premium { background: linear-gradient(145deg, var(--p-nav2), var(--p-nav)) !important; }
+.piano-premium .piano-cta { background: var(--p-accent) !important; }
+.piano-cta { background: var(--p-primary) !important; }
+.filter-pill.active { background: var(--p-nav) !important; border-color: var(--p-nav) !important; }
+.section-eyebrow { color: var(--p-primary) !important; background: var(--p-primary-light) !important; }
+.faq-q.open { color: var(--p-primary) !important; }
+.faq-q i { color: var(--p-primary) !important; }
+.alert-section { background: linear-gradient(135deg, var(--p-nav2), var(--p-nav), var(--p-primary)) !important; }
+.alert-btn { background: var(--p-accent) !important; }
+footer { background: var(--p-footer) !important; }
+.step { background: linear-gradient(145deg, var(--p-nav2), var(--p-nav)) !important; }
+.step-num { color: var(--p-accent) !important; }
+.step-icon { background: rgba(255,255,255,0.08) !important; }
+.step-icon i { color: var(--p-accent) !important; }
+.modal-submit { background: var(--p-primary) !important; }
+.piano-badge { background: var(--p-primary-light) !important; color: var(--p-primary-dark) !important; }
+.piano-premium .piano-badge { background: var(--p-accent) !important; color: white !important; }
+.tag { background: var(--p-primary-light) !important; color: var(--p-primary) !important; }
+.cookie-accept { background: var(--p-accent) !important; }
+#cookieBanner { background: var(--p-nav) !important; }
+
+
+/* rev2: avviso iniziale meno aggressivo */
+#disclaimerOverlay { background: rgba(17,29,51,0.55) !important; backdrop-filter: blur(3px); }
+.disclaimer-box { border-radius: 18px !important; box-shadow: 0 20px 60px rgba(0,0,0,.25) !important; }
+.disclaimer-head { background: #fff !important; border-bottom: 2px solid #D4A843 !important; }
+.disclaimer-head h2 { color: #1B2B4B !important; font-family: 'Playfair Display', serif; font-size: 20px !important; }
+.disclaimer-head i { color: #D4A843 !important; }
+.disclaimer-body p { color: #4a5568 !important; }
+.disclaimer-body strong { color: #1B2B4B; font-weight: 600; }
+.disclaimer-check { background: #F7F4EC !important; border: none !important; }
+#btnDisclaimer.ready, #btnDisclaimer:not([disabled]) { background: #D4A843 !important; color: #1B2B4B !important; }
+/* rev2: schede comuni senza foto */
+.card-cover { height:120px; display:flex; flex-direction:column; justify-content:flex-end; padding:14px 16px; position:relative;
+  background: linear-gradient(135deg,#1B2B4B 0%,#2E4A7A 100%); color:#fff; }
+.card-cover .reg { font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:#D4A843; font-weight:600; }
+.card-cover .ico { position:absolute; right:14px; top:12px; font-size:30px; color:rgba(255,255,255,.18); }
+.status-badge.status-open { background:#DFF1E1 !important; color:#1E5B2A !important; box-shadow:none !important; }
+.status-badge.status-check { background:#F5E8C0 !important; color:#8a6512 !important; box-shadow:none !important; }
+.status-badge.det-badge { position:static !important; display:inline-block; margin-bottom:.5rem; }
+.card-text { font-size:13px; color:#4a5568; line-height:1.55; margin:.4rem 0 .2rem; }
+.card-date { font-size:11px; color:#8a94a6; }
+.filter-select { border:1px solid #d9dee8; border-radius:20px; padding:6px 12px; font-size:13px; background:#fff; color:#1B2B4B; }
+.prop-desc { max-width:760px; color:#4a5568; font-size:14px; line-height:1.6; margin:-.5rem 0 1.5rem; }
+#detailOverlay, #privacyOverlay { position:fixed; inset:0; background:rgba(17,29,51,.55); display:none; align-items:center; justify-content:center; z-index:9998; padding:1rem; }
+.det-box { background:#fff; border-radius:18px; max-width:560px; width:100%; max-height:88vh; overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+.det-head { padding:1.25rem 1.5rem; border-bottom:2px solid #D4A843; }
+.det-head h3 { font-family:'Playfair Display',serif; font-size:22px; color:#1B2B4B; margin:0; }
+.det-head .reg { font-size:12px; color:#8a94a6; margin-top:.2rem; }
+.det-body { padding:1.25rem 1.5rem; font-size:14px; color:#333; line-height:1.6; }
+.det-body .riga { margin:.55rem 0; }
+.det-body .lbl { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8a94a6; display:block; }
+.det-body a { color:#2E4A7A; word-break:break-all; }
+.det-note { font-size:12px; color:#8a6512; background:#FBF4E2; border-radius:10px; padding:.7rem .9rem; margin-top:1rem; }
+.det-foot { padding:0 1.5rem 1.25rem; text-align:right; }
+.det-foot button { background:#1B2B4B; color:#fff; border:none; border-radius:20px; padding:8px 20px; cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body data-lang="it">
+
+<!-- DISCLAIMER -->
+<div id="disclaimerOverlay">
+  <div class="disclaimer-box">
+    <div class="disclaimer-head">
+      <i class="ti ti-info-circle"></i>
+      <h2 data-i18n="disc_title">Avviso importante — Limitazione di responsabilità</h2>
+    </div>
+    <div class="disclaimer-body">
+      <p data-i18n-html="disc_p1">Le informazioni sui bandi presenti su <strong>homesfor1euro.com</strong> sono raccolte da fonti pubbliche e aggiornate periodicamente dal nostro sistema automatico.</p>
+      <p data-i18n-html="disc_p2"><strong>I dati potrebbero essere imprecisi, incompleti o non aggiornati.</strong> I bandi possono scadere o essere revocati in qualsiasi momento senza preavviso.</p>
+      <p data-i18n-html="disc_p3"><strong>homesfor1euro.com non si assume alcuna responsabilità</strong> per errori o omissioni. Verifica sempre i dati direttamente presso il comune e consulta un professionista abilitato prima di procedere.</p>
+      <div class="disclaimer-check">
+        <input type="checkbox" id="disclaimerCheck" onchange="toggleDisclaimer()">
+        <label for="disclaimerCheck" data-i18n="disc_checklabel">Ho letto e compreso l'avviso. Sono consapevole che le informazioni hanno valore indicativo.</label>
+      </div>
+    </div>
+    <div class="disclaimer-foot">
+      <span class="disclaimer-hint" data-i18n="disc_hint"></span>
+      <button id="btnDisclaimer" onclick="acceptDisclaimer()" disabled data-i18n="disc_btn">Accetto e continuo</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#"><img src="img/logo.png" style="height:52px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.25));" alt="homesfor1euro logo">homes<em>for1euro</em>.com</a>
+  <div class="nav-links">
+    <a href="#come-funziona" data-i18n="nav_how">Come funziona</a>
+    <a href="#immobili" data-i18n="nav_properties">Immobili</a>
+    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    <a href="#contatti" data-i18n="nav_contacts">Contatti</a>
+  </div>
+
+  <div class="lang-switcher">
+    <button class="lang-btn" onclick="toggleLangDropdown()" id="langBtn">
+      <span class="lang-flag" id="currentFlag">🇮🇹</span>
+      <span id="currentLang">IT</span>
+      <i class="ti ti-chevron-down" style="font-size:11px"></i>
+    </button>
+    <div class="lang-dropdown" id="langDropdown">
+      <div class="lang-option active" onclick="setLang('it')"><span class="lang-flag">🇮🇹</span> Italiano</div>
+      <div class="lang-option" onclick="setLang('en')"><span class="lang-flag">🇬🇧</span> English</div>
+      <div class="lang-option" onclick="setLang('de')"><span class="lang-flag">🇩🇪</span> Deutsch</div>
+      <div class="lang-option" onclick="setLang('zh')"><span class="lang-flag">🇨🇳</span> 中文</div>
+      <div class="lang-option" onclick="setLang('ar')"><span class="lang-flag">🇸🇦</span> العربية</div>
+    </div>
+  </div>
+  <div class="nav-right">
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="background: var(--cream);">
+  <div class="hero">
+    <div class="hero-content">
+      <img src="img/logo.png" style="height:110px;width:auto;margin-bottom:1.5rem;display:block;filter:drop-shadow(0 4px 24px rgba(0,0,0,0.4));margin-bottom:1.5rem;display:block;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.92) 48%,rgba(255,255,255,0.3) 65%,rgba(255,255,255,0) 80%);padding:6px;" alt="homesfor1euro logo">
+      <div class="hero-eyebrow" data-i18n="hero_eyebrow">Aggiornato ogni mese · 77 comuni · 14 regioni</div>
+      <h1 data-i18n-html="hero_h1">La tua casa<br>nei borghi italiani<br><span>a 1 euro</span></h1>
+      <p class="hero-desc" data-i18n="hero_desc">Tutti i bandi attivi in Italia, aggiornati automaticamente ogni mese. Mappa interattiva, alert in tempo reale, schede complete con foto e contatti.</p>
+      <div class="hero-actions">
+        <button class="btn-lg" onclick="document.getElementById('immobili').scrollIntoView({behavior:'smooth'})">
+          <i class="ti ti-map-2"></i> <span data-i18n="hero_cta1">Esplora i borghi</span>
+        </button>
+        <button class="btn-lg-ghost" onclick="document.getElementById('come-funziona').scrollIntoView({behavior:'smooth'})">
+          <i class="ti ti-info-circle"></i> <span data-i18n="hero_cta2">Attiva alert gratuiti</span>
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="n" id="stat-tot">–</div><div class="l" data-i18n="stat1">immobili attivi</div></div>
+        <div class="hero-stat"><div class="n" id="stat-reg">–</div><div class="l" data-i18n="stat2">regioni</div></div>
+        <div class="hero-stat"><div class="n" data-i18n="stat3_val">dic '26</div><div class="l" data-i18n="stat3">aggiornato</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-map-placeholder">
+        <div id="heroMap"></div>
+        <div class="hero-badge">
+          <div class="badge-dot"></div>
+          <div>
+            <div class="badge-text" id="badgeText"></div>
+            <div class="badge-sub" data-i18n="badge_sub"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-full">
+
+<!-- COME FUNZIONA -->
+<section id="come-funziona">
+  <div class="section">
+    <div class="section-eyebrow" data-i18n="how_eyebrow">Il processo</div>
+    <h2 class="section-title" data-i18n="how_title">Come acquistare una casa a 1 euro</h2>
+    <p class="section-desc" data-i18n="how_desc">Il prezzo è simbolico, il processo è reale. Ecco i quattro passi per diventare proprietario di un borgo italiano.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon"><i class="ti ti-search"></i></div>
+        <h3 data-i18n="step1_title">Trova il tuo borgo</h3>
+        <p data-i18n="step1_desc">Usa la mappa e i filtri per trovare l'immobile giusto per te. Filtra per regione, superficie, stato del bando.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon"><i class="ti ti-building-community"></i></div>
+        <h3 data-i18n="step2_title">Contatta il comune</h3>
+        <p data-i18n="step2_desc">Ogni scheda ha i recapiti diretti dell'ufficio tecnico del comune. Con il piano premium li hai subito.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon"><i class="ti ti-file-text"></i></div>
+        <h3 data-i18n="step3_title">Presenta domanda</h3>
+        <p data-i18n="step3_desc">Visita l'immobile, presenta il progetto di ristrutturazione entro 6-12 mesi dall'acquisto.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-icon"><i class="ti ti-home-check"></i></div>
+        <h3 data-i18n="step4_title">Ristruttura e vivi</h3>
+        <p data-i18n="step4_desc">Completa i lavori con maestranze locali entro 3 anni. Il borgo rinasce, tu hai casa tua.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider-full">
+
+<!-- IMMOBILI -->
+<section id="immobili" class="immobili-section">
+  <div class="immobili-inner">
+    <div class="section-eyebrow" data-i18n="prop_eyebrow">Bandi attivi</div>
+    <h2 class="section-title" data-i18n="prop_title">I comuni</h2>
+    <p class="prop-desc" data-i18n="prop_desc"></p>
+    <div class="filters-bar">
+      <input class="filter-input" type="text" id="searchInput" oninput="filterCards()">
+      <span class="filter-pill active" id="fAll" onclick="setFilter('tutti',this)">Tutti</span>
+      <span class="filter-pill" id="fOpen" onclick="setFilter('attivo',this)">Iniziativa attiva</span>
+      <span class="filter-pill" id="fCheck" onclick="setFilter('verifica',this)">In verifica</span>
+      <select class="filter-select" id="regionSelect" onchange="renderCards()"></select>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div style="text-align:center; margin-top:2rem;">
+      
+    </div>
+  </div>
+</section>
+
+<hr class="divider-full">
+
+
+
+
+
+<!-- FAQ -->
+<section id="faq" class="faq-section">
+  <div class="faq-inner">
+    <div class="text-center" style="margin-bottom:3rem">
+      <div class="section-eyebrow" data-i18n="faq_eyebrow">Domande frequenti</div>
+      <h2 class="section-title" style="margin:0 auto; text-align:center;" data-i18n="faq_title">Tutto quello che devi sapere</h2>
+    </div>
+    <div id="faqList"></div>
+  </div>
+</section>
+
+<hr class="divider-full">
+
+
+
+<hr class="divider-full">
+
+<!-- FOOTER -->
+<footer id="contatti">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <a class="footer-logo" href="#" style="display:flex;align-items:center;gap:8px;"><img src="img/logo.png" style="height:52px;width:auto;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.25));" alt="homesfor1euro logo">homes<em>for1euro</em>.com</a>
+        <p class="footer-desc" data-i18n="footer_desc">Il portale italiano dei borghi. Aggiornato automaticamente ogni mese dal nostro sistema AI. Dati verificati, contatti diretti, zero intermediari.</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_nav">Navigazione</h4>
+        <a href="#come-funziona" data-i18n="nav_how">Come funziona</a>
+        <a href="#immobili" data-i18n="nav_properties">Immobili</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_legal">Legale</h4>
+        <a onclick="openPrivacy()" data-i18n="footer_privacy">Privacy Policy</a>
+        <a onclick="showDisclaimerAgain()" data-i18n="footer_disclaimer">Disclaimer</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_contacts">Contatti</h4>
+        <a href="mailto:info@homesfor1euro.com">info@homesfor1euro.com</a>
+        <a href="mailto:info@homesfor1euro.com?subject=Segnalazione%20bando" data-i18n="footer_report">Segnala un bando</a>
+        <a href="mailto:info@homesfor1euro.com?subject=Comune" data-i18n="footer_comune">Sei un comune?</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy" data-i18n="footer_copy">© 2026 homesfor1euro.com · Aggiornato giugno 2026 · Dati a scopo informativo</span>
+      <div class="footer-links">
+        <a onclick="openPrivacy()">Privacy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+<div id="detailOverlay" onclick="if(event.target===this)closeDetail()"><div class="det-box" id="detailBox"></div></div>
+<div id="privacyOverlay" onclick="if(event.target===this)this.style.display='none'"><div class="det-box">
+  <div class="det-head"><h3 data-i18n="priv_title">Privacy</h3></div>
+  <div class="det-body" data-i18n-html="priv_body"></div>
+  <div class="det-foot"><button onclick="document.getElementById('privacyOverlay').style.display='none'" data-i18n="d_close">Chiudi</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="dati/comuni.js"></script>
+<script>
+
+// ── I18N ──
+const i18nData = {
+  "it": {
+    "lang_dir": "ltr",
+    "nav_how": "Come funziona",
+    "nav_properties": "Immobili",
+    "nav_plans": "Piani",
+    "nav_faq": "FAQ",
+    "nav_contacts": "Contatti",
+    "nav_login": "Accedi",
+    "nav_try": "Prova gratis",
+    "hero_eyebrow": "Aggiornato ogni mese · 77 comuni · 14 regioni",
+    "hero_h1": "La tua casa<br>nei borghi italiani<br><span>a 1 euro</span>",
+    "hero_desc": "Tutti i bandi attivi in Italia, aggiornati automaticamente ogni mese. Mappa interattiva, alert in tempo reale, schede complete con foto e contatti.",
+    "hero_cta1": "Esplora i borghi",
+    "hero_cta2": "Attiva alert gratuiti",
+    "stat1": "immobili attivi",
+    "stat2": "regioni",
+    "stat3": "aggiornato",
+    "badge_sub": "Bando aperto · scad. 15 lug",
+    "how_eyebrow": "Il processo",
+    "how_title": "Come acquistare una casa a 1 euro",
+    "how_desc": "Il prezzo è simbolico, il processo è reale. Ecco i quattro passi per diventare proprietario di un borgo italiano.",
+    "step1_title": "Trova il tuo borgo",
+    "step1_desc": "Usa la mappa e i filtri per trovare l'immobile giusto per te. Filtra per regione, superficie, stato del bando.",
+    "step2_title": "Contatta il comune",
+    "step2_desc": "Ogni scheda ha i recapiti diretti dell'ufficio tecnico del comune, sempre disponibili gratuitamente.",
+    "step3_title": "Presenta domanda",
+    "step3_desc": "Visita l'immobile, presenta il progetto di ristrutturazione entro 6-12 mesi dall'acquisto.",
+    "step4_title": "Ristruttura e vivi",
+    "step4_desc": "Completa i lavori con maestranze locali entro 3 anni. Il borgo rinasce, tu hai casa tua.",
+    "prop_eyebrow": "Bandi attivi",
+    "prop_title": "Esplora gli immobili disponibili",
+    "search_placeholder": "🔍  Cerca comune o regione...",
+    "filter_all": "Tutti",
+    "filter_open": "Aperti",
+    "filter_closing": "In scadenza",
+    "plans_eyebrow": "Prezzi",
+    "plans_title": "Semplice. Trasparente.",
+    "plans_desc": "Nessun account, nessuna carta, nessun limite. Tutte le funzioni sono libere e gratuite per chiunque.",
+    "free_badge": "Gratuito",
+    "free_period": "per sempre · nessuna carta richiesta",
+    "free_f1": "Lista bandi aggiornata",
+    "free_f2": "Mappa interattiva",
+    "free_f3": "Scheda immobile base",
+    "free_f4": "Newsletter mensile",
+    "free_f5": "Contatti diretti comune",
+    "free_f6": "PDF scheda completa",
+    "free_f7": "Alert in tempo reale",
+    "free_f8": "Foto HD immobile",
+    "free_cta": "Inizia gratis",
+    "premium_badge": "Premium",
+    "premium_period": "al mese · primo mese gratuito",
+    "premium_f1": "Tutto del piano gratuito",
+    "premium_f2": "Contatti diretti comune",
+    "premium_f3": "PDF scheda completa",
+    "premium_f4": "Alert nuovi bandi via email",
+    "premium_f5": "Foto HD immobile",
+    "premium_f6": "Storico bandi",
+    "premium_f7": "Supporto prioritario",
+    "premium_f8": "Accesso anticipato nuovi bandi",
+    "premium_cta": "Inizia — 1° mese gratis",
+    "premium_sub": "Nessun addebito per 30 giorni · Disdici quando vuoi",
+    "alert_eyebrow": "Non perdere nulla",
+    "alert_title": "Ricevi gli alert sui nuovi bandi",
+    "alert_desc": "Iscriviti gratis. Ti avvisiamo non appena un nuovo bando viene pubblicato nella tua regione preferita.",
+    "alert_placeholder": "La tua email...",
+    "alert_btn": "Attiva alert",
+    "faq_eyebrow": "Domande frequenti",
+    "faq_title": "Tutto quello che devi sapere",
+    "pro_eyebrow": "Rete di professionisti",
+    "pro_title": "Architetti e imprese di costruzione",
+    "pro_desc": "Collaboriamo con professionisti esperti in recupero di immobili nei borghi italiani. Contattali direttamente per un sopralluogo o un preventivo personalizzato.",
+    "pro_join": "Sei un professionista e vuoi essere inserito nella nostra rete?",
+    "pro_join_cta": "Scrivici →",
+    "footer_desc": "Il portale italiano dei borghi. Aggiornato automaticamente ogni mese dal nostro sistema AI. Dati verificati, contatti diretti, zero intermediari.",
+    "footer_nav": "Navigazione",
+    "footer_legal": "Legale",
+    "footer_contacts": "Contatti",
+    "footer_privacy": "Privacy Policy",
+    "footer_terms": "Termini di servizio",
+    "footer_disclaimer": "Disclaimer",
+    "footer_report": "Segnala un bando",
+    "footer_comune": "Sei un comune?",
+    "footer_support": "Supporto",
+    "footer_copy": "© 2026 homesfor1euro.com · Aggiornato giugno 2026 · Dati a scopo informativo",
+    "login_title": "Bentornato",
+    "login_sub": "Accedi al tuo account homesfor1euro.com",
+    "login_email": "Email",
+    "login_password": "Password",
+    "login_forgot": "Password dimenticata?",
+    "login_btn": "Accedi",
+    "login_footer": "Non hai un account?",
+    "login_switch": "Registrati",
+    "reg_title": "Inizia gratis",
+    "reg_sub": "Primo mese premium incluso · nessuna carta richiesta",
+    "reg_name": "Nome completo",
+    "reg_email": "Email",
+    "reg_password": "Password",
+    "reg_plan": "Piano",
+    "reg_free": "Gratuito",
+    "reg_premium": "Premium — 1° mese gratis, poi 1€/mese",
+    "reg_btn": "Crea account",
+    "reg_footer": "Hai già un account?",
+    "reg_switch": "Accedi",
+    "status_open": "Aperto",
+    "status_closing": "In scadenza",
+    "status_closed": "Chiuso",
+    "card_detail": "Dettaglio",
+    "detail_msg": "Contatta direttamente il comune per maggiori informazioni e per presentare domanda.",
+            "unlock_cta": "Sblocca tutti i dettagli con il piano Premium",
+        "disc_title": "Avviso importante — Limitazione di responsabilità",
+        "disc_p1": "Le informazioni sui bandi presenti su <strong>homesfor1euro.com</strong> sono raccolte da fonti pubbliche e aggiornate periodicamente dal nostro sistema automatico.",
+        "disc_p2": "<strong>I dati potrebbero essere imprecisi, incompleti o non aggiornati.</strong> I bandi possono scadere o essere revocati in qualsiasi momento senza preavviso.",
+        "disc_p3": "<strong>homesfor1euro.com non si assume alcuna responsabilità</strong> per errori o omissioni. Verifica sempre i dati direttamente presso il comune e consulta un professionista abilitato prima di procedere.",
+        "disc_checklabel": "Ho letto e compreso l'avviso. Sono consapevole che le informazioni hanno valore indicativo.",
+        "disc_hint": "Spunta per continuare",
+        "disc_btn": "Accetto e continuo",
+        "cookie_text": "Usiamo cookie tecnici e, con il tuo consenso, analitici.",
+        "cookie_manage": "Gestisci preferenze",
+        "cookie_reject": "Solo necessari",
+        "cookie_accept": "Accetta tutti",
+        "faqs": [
+      [
+        "Possono acquistare anche gli stranieri?",
+        "Sì, il progetto è aperto a cittadini UE e extra-UE. Per gli extra-UE vale il principio di reciprocità: il paese di origine deve consentire agli italiani le stesse condizioni di acquisto immobiliare."
+      ],
+      [
+        "Quali sono i costi reali oltre all'euro simbolico?",
+        "Oltre al prezzo simbolico di 1€, ci sono spese notarili e amministrative che variano da comune a comune. Ogni borgo ha le proprie condizioni e requisiti: ti consigliamo di contattare direttamente il comune e di affidarti a un professionista locale."
+      ],
+      [
+        "Quanto tempo ho per ristrutturare?",
+        "In genere 12 mesi per presentare il progetto e 12-24 mesi per avviare i lavori. Il completamento entro 3 anni dall'acquisto."
+      ],
+      [
+        "Come funziona il piano premium?",
+        "Il piano premium include PDF scaricabili, contatti diretti dei comuni, alert in tempo reale e foto HD degli immobili. Il primo mese è gratuito, poi 1€/mese. Puoi disdire in qualsiasi momento."
+      ],
+      [
+        "Con quale frequenza vengono aggiornati i dati?",
+        "Il nostro sistema AI aggiorna automaticamente i dati ogni mese, contattando direttamente i comuni. Ogni bando è verificato prima di essere pubblicato."
+      ],
+      [
+        "Le immagini degli immobili sono accurate?",
+        "Le immagini provengono da Google Street View e mostrano la zona del borgo, non necessariamente l'immobile specifico. Sono da considerarsi indicative e potrebbero non corrispondere allo stato attuale dell'immobile."
+      ]
+    ]
+  },
+  "en": {
+    "lang_dir": "ltr",
+    "nav_how": "How it works",
+    "nav_properties": "Properties",
+    "nav_plans": "Plans",
+    "nav_faq": "FAQ",
+    "nav_contacts": "Contact",
+    "nav_login": "Log in",
+    "nav_try": "Try free",
+    "hero_eyebrow": "Updated monthly · 77 towns · 14 regions",
+    "hero_h1": "Your home<br>in an Italian village<br><span>for 1 euro</span>",
+    "hero_desc": "All active listings in Italy, automatically updated every month. Interactive map, real-time alerts, complete property sheets with photos and contacts.",
+    "hero_cta1": "Explore villages",
+    "hero_cta2": "Set free alerts",
+    "stat1": "active properties",
+    "stat2": "regions",
+    "stat3": "updated",
+    "badge_sub": "Open listing · exp. 15 Jul",
+    "how_eyebrow": "The process",
+    "how_title": "How to buy a house for 1 euro",
+    "how_desc": "The price is symbolic, the process is real. Here are the four steps to become the owner of an Italian village home.",
+    "step1_title": "Find your village",
+    "step1_desc": "Use the map and filters to find the right property. Filter by region, size, listing status.",
+    "step2_title": "Contact the municipality",
+    "step2_desc": "Each listing includes direct contacts for the municipal technical office, always available for free.",
+    "step3_title": "Submit your application",
+    "step3_desc": "Visit the property and submit your renovation plan within 6-12 months of purchase.",
+    "step4_title": "Renovate and live",
+    "step4_desc": "Complete the work with local craftspeople within 3 years. The village is reborn, you have your home.",
+    "prop_eyebrow": "Active listings",
+    "prop_title": "Browse available properties",
+    "search_placeholder": "🔍  Search town or region...",
+    "filter_all": "All",
+    "filter_open": "Open",
+    "filter_closing": "Closing soon",
+    "plans_eyebrow": "Pricing",
+    "plans_title": "Simple. Transparent.",
+    "plans_desc": "No account, no card, no limits. All features are free and open to everyone.",
+    "free_badge": "Free",
+    "free_period": "forever · no card required",
+    "free_f1": "Updated listings",
+    "free_f2": "Interactive map",
+    "free_f3": "Basic property sheet",
+    "free_f4": "Monthly newsletter",
+    "free_f5": "Direct municipality contacts",
+    "free_f6": "Full PDF sheet",
+    "free_f7": "Real-time alerts",
+    "free_f8": "HD property photos",
+    "free_cta": "Start free",
+    "premium_badge": "Premium",
+    "premium_period": "per month · first month free",
+    "premium_f1": "Everything in Free",
+    "premium_f2": "Direct municipality contacts",
+    "premium_f3": "Full PDF sheet",
+    "premium_f4": "New listing alerts by email",
+    "premium_f5": "HD property photos",
+    "premium_f6": "Listing history",
+    "premium_f7": "Priority support",
+    "premium_f8": "Early access to new listings",
+    "premium_cta": "Start — 1st month free",
+    "premium_sub": "No charge for 30 days · Cancel anytime",
+    "alert_eyebrow": "Stay informed",
+    "alert_title": "Get alerts on new listings",
+    "alert_desc": "Sign up free. We'll notify you as soon as a new listing is published in your preferred region.",
+    "alert_placeholder": "Your email...",
+    "alert_btn": "Activate alerts",
+    "faq_eyebrow": "Frequently asked questions",
+    "faq_title": "Everything you need to know",
+    "pro_eyebrow": "Professional network",
+    "pro_title": "Architects and construction firms",
+    "pro_desc": "We work with professionals specialised in restoring properties in Italian villages. Contact them directly for a site visit or personalised quote.",
+    "pro_join": "Are you a professional and want to join our network?",
+    "pro_join_cta": "Contact us →",
+    "footer_desc": "The Italian village property portal. Automatically updated every month by our AI system. Verified data, direct contacts, zero intermediaries.",
+    "footer_nav": "Navigation",
+    "footer_legal": "Legal",
+    "footer_contacts": "Contact",
+    "footer_privacy": "Privacy Policy",
+    "footer_terms": "Terms of service",
+    "footer_disclaimer": "Disclaimer",
+    "footer_report": "Report a listing",
+    "footer_comune": "Are you a municipality?",
+    "footer_support": "Support",
+    "footer_copy": "© 2026 homesfor1euro.com · Updated June 2026 · Data for informational purposes",
+    "login_title": "Welcome back",
+    "login_sub": "Log in to your homesfor1euro.com account",
+    "login_email": "Email",
+    "login_password": "Password",
+    "login_forgot": "Forgot password?",
+    "login_btn": "Log in",
+    "login_footer": "Don't have an account?",
+    "login_switch": "Sign up",
+    "reg_title": "Start free",
+    "reg_sub": "First premium month included · no card required",
+    "reg_name": "Full name",
+    "reg_email": "Email",
+    "reg_password": "Password",
+    "reg_plan": "Plan",
+    "reg_free": "Free",
+    "reg_premium": "Premium — 1st month free, then €1/month",
+    "reg_btn": "Create account",
+    "reg_footer": "Already have an account?",
+    "reg_switch": "Log in",
+    "status_open": "Open",
+    "status_closing": "Closing",
+    "status_closed": "Closed",
+    "card_detail": "Details",
+    "detail_msg": "Contact the municipality directly for more information and to submit an application.",
+            "unlock_cta": "Unlock all details with the Premium plan",
+        "disc_title": "Important notice — Limitation of liability",
+        "disc_p1": "The listing information on <strong>homesfor1euro.com</strong> is collected from public sources and periodically updated by our automated system.",
+        "disc_p2": "<strong>Data may be inaccurate, incomplete or outdated.</strong> Listings may expire or be revoked at any time without notice.",
+        "disc_p3": "<strong>homesfor1euro.com assumes no responsibility</strong> for errors or omissions. Always verify data directly with the municipality and consult a licensed professional before proceeding.",
+        "disc_checklabel": "I have read and understood the notice. I am aware the information is indicative only.",
+        "disc_hint": "Check to continue",
+        "disc_btn": "Accept and continue",
+        "cookie_text": "We use technical cookies and, with your consent, analytics cookies.",
+        "cookie_manage": "Manage preferences",
+        "cookie_reject": "Necessary only",
+        "cookie_accept": "Accept all",
+        "faqs": [
+      [
+        "Can foreigners also buy?",
+        "Yes, the scheme is open to EU and non-EU citizens. For non-EU buyers, the reciprocity principle applies: the buyer's home country must grant Italians the same property purchase rights."
+      ],
+      [
+        "What are the real costs beyond the symbolic euro?",
+        "Beyond the symbolic €1 price, there are notary fees and administrative costs that vary by municipality. Each village has its own conditions and requirements: we recommend contacting the municipality directly and working with a local professional."
+      ],
+      [
+        "How long do I have to renovate?",
+        "Typically 12 months to submit the renovation plan and 12-24 months to begin work. Completion is required within 3 years of purchase."
+      ],
+      [
+        "Is the site really completely free?",
+        "Yes. All features — map, full listing sheets, PDFs, email alerts, photos — are free and accessible without registration."
+      ],
+      [
+        "How often is the data updated?",
+        "Our AI system automatically updates data every month by contacting municipalities directly. Every listing is verified before being published."
+      ],
+      [
+        "Are property images accurate?",
+        "Images come from Google Street View and show the village area, not necessarily the specific property. They are indicative and may not reflect the current state of the property."
+      ]
+    ]
+  },
+  "de": {
+    "lang_dir": "ltr",
+    "nav_how": "So funktioniert's",
+    "nav_properties": "Immobilien",
+    "nav_plans": "Preise",
+    "nav_faq": "FAQ",
+    "nav_contacts": "Kontakt",
+    "nav_login": "Anmelden",
+    "nav_try": "Kostenlos testen",
+    "hero_eyebrow": "Monatlich aktualisiert · 77 Gemeinden · 14 Regionen",
+    "hero_h1": "Dein Haus<br>in einem italienischen Dorf<br><span>für 1 Euro</span>",
+    "hero_desc": "Alle aktiven Ausschreibungen in Italien, automatisch jeden Monat aktualisiert. Interaktive Karte, Echtzeit-Benachrichtigungen, vollständige Immobilienblätter.",
+    "hero_cta1": "Dörfer erkunden",
+    "hero_cta2": "Kostenlose Alerts aktivieren",
+    "stat1": "aktive Immobilien",
+    "stat2": "Regionen",
+    "stat3": "aktualisiert",
+    "badge_sub": "Offene Ausschreibung · Abl. 15. Jul",
+    "how_eyebrow": "Der Prozess",
+    "how_title": "Wie man ein Haus für 1 Euro kauft",
+    "how_desc": "Der Preis ist symbolisch, der Prozess ist real. Hier sind die vier Schritte, um Eigentümer eines italienischen Dorfhauses zu werden.",
+    "step1_title": "Finde dein Dorf",
+    "step1_desc": "Nutze die Karte und Filter, um die richtige Immobilie zu finden. Filtere nach Region, Größe, Ausschreibungsstatus.",
+    "step2_title": "Gemeinde kontaktieren",
+    "step2_desc": "Jedes Blatt enthält direkte Kontakte des Gemeindetechnikbüros, immer kostenlos verfügbar.",
+    "step3_title": "Antrag stellen",
+    "step3_desc": "Besichtige die Immobilie und reiche den Renovierungsplan innerhalb von 6-12 Monaten nach dem Kauf ein.",
+    "step4_title": "Renovieren und einziehen",
+    "step4_desc": "Schließe die Arbeiten mit lokalen Handwerkern innerhalb von 3 Jahren ab. Das Dorf lebt wieder auf.",
+    "prop_eyebrow": "Aktive Ausschreibungen",
+    "prop_title": "Verfügbare Immobilien erkunden",
+    "search_placeholder": "🔍  Gemeinde oder Region suchen...",
+    "filter_all": "Alle",
+    "filter_open": "Offen",
+    "filter_closing": "Läuft ab",
+    "plans_eyebrow": "Preise",
+    "plans_title": "Einfach. Transparent.",
+    "plans_desc": "Kein Konto, keine Kreditkarte, keine Einschränkungen. Alle Funktionen sind frei und kostenlos für alle.",
+    "free_badge": "Kostenlos",
+    "free_period": "für immer · keine Kreditkarte nötig",
+    "free_f1": "Aktuelle Ausschreibungsliste",
+    "free_f2": "Interaktive Karte",
+    "free_f3": "Basis-Immobilienblatt",
+    "free_f4": "Monatlicher Newsletter",
+    "free_f5": "Direkte Gemeindekontakte",
+    "free_f6": "Vollständiges PDF-Blatt",
+    "free_f7": "Echtzeit-Benachrichtigungen",
+    "free_f8": "HD-Immobilienfotos",
+    "free_cta": "Kostenlos starten",
+    "premium_badge": "Premium",
+    "premium_period": "pro Monat · erster Monat kostenlos",
+    "premium_f1": "Alles aus dem kostenlosen Plan",
+    "premium_f2": "Direkte Gemeindekontakte",
+    "premium_f3": "Vollständiges PDF-Blatt",
+    "premium_f4": "Neue Ausschreibungs-Alerts per E-Mail",
+    "premium_f5": "HD-Immobilienfotos",
+    "premium_f6": "Ausschreibungshistorie",
+    "premium_f7": "Prioritätssupport",
+    "premium_f8": "Frühzeitiger Zugang zu neuen Ausschreibungen",
+    "premium_cta": "Starten — 1. Monat kostenlos",
+    "premium_sub": "30 Tage ohne Kosten · Jederzeit kündigen",
+    "alert_eyebrow": "Nichts verpassen",
+    "alert_title": "Alerts zu neuen Ausschreibungen erhalten",
+    "alert_desc": "Kostenlos anmelden. Wir benachrichtigen dich, sobald eine neue Ausschreibung in deiner Wunschregion erscheint.",
+    "alert_placeholder": "Deine E-Mail...",
+    "alert_btn": "Alerts aktivieren",
+    "faq_eyebrow": "Häufige Fragen",
+    "faq_title": "Alles, was du wissen musst",
+    "pro_eyebrow": "Expertennetzwerk",
+    "pro_title": "Architekten und Baufirmen",
+    "pro_desc": "Wir arbeiten mit Fachleuten zusammen, die auf die Restaurierung von Immobilien in italienischen Dörfern spezialisiert sind.",
+    "pro_join": "Bist du Fachmann und möchtest unserem Netzwerk beitreten?",
+    "pro_join_cta": "Schreib uns →",
+    "footer_desc": "Das italienische Dorfimmobilien-Portal. Automatisch jeden Monat von unserem KI-System aktualisiert.",
+    "footer_nav": "Navigation",
+    "footer_legal": "Rechtliches",
+    "footer_contacts": "Kontakt",
+    "footer_privacy": "Datenschutz",
+    "footer_terms": "Nutzungsbedingungen",
+    "footer_disclaimer": "Haftungsausschluss",
+    "footer_report": "Ausschreibung melden",
+    "footer_comune": "Bist du eine Gemeinde?",
+    "footer_support": "Support",
+    "footer_copy": "© 2026 homesfor1euro.com · Aktualisiert Juni 2026 · Daten zu Informationszwecken",
+    "login_title": "Willkommen zurück",
+    "login_sub": "In dein homesfor1euro.com-Konto einloggen",
+    "login_email": "E-Mail",
+    "login_password": "Passwort",
+    "login_forgot": "Passwort vergessen?",
+    "login_btn": "Anmelden",
+    "login_footer": "Noch kein Konto?",
+    "login_switch": "Registrieren",
+    "reg_title": "Kostenlos starten",
+    "reg_sub": "Erster Premium-Monat inklusive · keine Kreditkarte nötig",
+    "reg_name": "Vollständiger Name",
+    "reg_email": "E-Mail",
+    "reg_password": "Passwort",
+    "reg_plan": "Plan",
+    "reg_free": "Kostenlos",
+    "reg_premium": "Premium — 1. Monat kostenlos, dann 1€/Monat",
+    "reg_btn": "Konto erstellen",
+    "reg_footer": "Bereits ein Konto?",
+    "reg_switch": "Anmelden",
+    "status_open": "Offen",
+    "status_closing": "Läuft ab",
+    "status_closed": "Geschlossen",
+    "card_detail": "Details",
+    "detail_msg": "Wende dich direkt an die Gemeinde für weitere Informationen und um einen Antrag zu stellen.",
+            "unlock_cta": "Schalte alle Details mit dem Premium-Plan frei",
+        "disc_title": "Wichtiger Hinweis — Haftungsbeschränkung",
+        "disc_p1": "Die Informationen zu den Ausschreibungen auf <strong>homesfor1euro.com</strong> stammen aus öffentlichen Quellen und werden regelmäßig von unserem automatisierten System aktualisiert.",
+        "disc_p2": "<strong>Die Daten können ungenau, unvollständig oder veraltet sein.</strong> Ausschreibungen können jederzeit ohne Vorankündigung ablaufen oder zurückgezogen werden.",
+        "disc_p3": "<strong>homesfor1euro.com übernimmt keine Verantwortung</strong> für Fehler oder Auslassungen. Überprüfen Sie die Daten stets direkt bei der Gemeinde und konsultieren Sie einen zugelassenen Fachmann, bevor Sie fortfahren.",
+        "disc_checklabel": "Ich habe den Hinweis gelesen und verstanden. Mir ist bewusst, dass die Informationen nur indikativ sind.",
+        "disc_hint": "Zum Fortfahren ankreuzen",
+        "disc_btn": "Akzeptieren und fortfahren",
+        "cookie_text": "Wir verwenden technische Cookies und, mit Ihrer Zustimmung, Analyse-Cookies.",
+        "cookie_manage": "Einstellungen verwalten",
+        "cookie_reject": "Nur notwendige",
+        "cookie_accept": "Alle akzeptieren",
+        "faqs": [
+      [
+        "Können auch Ausländer kaufen?",
+        "Ja, das Programm ist für EU- und Nicht-EU-Bürger offen. Für Nicht-EU-Bürger gilt das Gegenseitigkeitsprinzip."
+      ],
+      [
+        "Was sind die echten Kosten über den symbolischen Euro hinaus?",
+        "Neben dem symbolischen Preis von 1€ gibt es Notargebühren und Verwaltungskosten, die je nach Gemeinde variieren. Wir empfehlen, die Gemeinde direkt zu kontaktieren."
+      ],
+      [
+        "Wie viel Zeit habe ich für die Renovierung?",
+        "In der Regel 12 Monate für den Renovierungsplan und 12-24 Monate für den Beginn der Arbeiten. Fertigstellung innerhalb von 3 Jahren nach dem Kauf."
+      ],
+      [
+        "Ist die Seite wirklich komplett kostenlos?",
+        "Ja. Alle Funktionen — Karte, vollständige Immobilienblätter, PDFs, E-Mail-Alerts, Fotos — sind kostenlos und ohne Registrierung zugänglich."
+      ],
+      [
+        "Wie oft werden die Daten aktualisiert?",
+        "Unser KI-System aktualisiert die Daten automatisch jeden Monat durch direkte Kontaktaufnahme mit den Gemeinden."
+      ],
+      [
+        "Sind die Immobilienbilder genau?",
+        "Die Bilder stammen von Google Street View und zeigen die Dorfgegend, nicht unbedingt die spezifische Immobilie."
+      ]
+    ]
+  },
+  "zh": {
+    "lang_dir": "ltr",
+    "nav_how": "如何运作",
+    "nav_properties": "房产",
+    "nav_plans": "价格",
+    "nav_faq": "常见问题",
+    "nav_contacts": "联系我们",
+    "nav_login": "登录",
+    "nav_try": "免费试用",
+    "hero_eyebrow": "每月更新 · 77个市镇 · 14个大区",
+    "hero_h1": "在意大利村庄<br>拥有您的家园<br><span>仅需1欧元</span>",
+    "hero_desc": "意大利所有活跃房源，每月自动更新。互动地图、实时提醒、完整房产信息含照片和联系方式。",
+    "hero_cta1": "探索村庄",
+    "hero_cta2": "免费设置提醒",
+    "stat1": "活跃房产",
+    "stat2": "大区",
+    "stat3": "已更新",
+    "badge_sub": "开放申请 · 截止7月15日",
+    "how_eyebrow": "流程",
+    "how_title": "如何以1欧元购买房屋",
+    "how_desc": "价格是象征性的，流程是真实的。以下是成为意大利村庄房主的四个步骤。",
+    "step1_title": "找到您的村庄",
+    "step1_desc": "使用地图和筛选器找到合适的房产。按地区、面积、申请状态筛选。",
+    "step2_title": "联系市政府",
+    "step2_desc": "每个房产页面都有市政技术办公室的直接联系方式。高级会员可立即获取。",
+    "step3_title": "提交申请",
+    "step3_desc": "参观房产，在购买后6-12个月内提交翻修方案。",
+    "step4_title": "翻修并入住",
+    "step4_desc": "在3年内与当地工匠完成工程。村庄重焕活力，您拥有了自己的家。",
+    "prop_eyebrow": "活跃房源",
+    "prop_title": "浏览可用房产",
+    "search_placeholder": "🔍  搜索市镇或大区...",
+    "filter_all": "全部",
+    "filter_open": "开放中",
+    "filter_closing": "即将截止",
+    "plans_eyebrow": "价格",
+    "plans_title": "简单。透明。",
+    "plans_desc": "免费开始。准备好后升级到高级版。",
+    "free_badge": "免费",
+    "free_period": "永久免费 · 无需信用卡",
+    "free_f1": "更新的房源列表",
+    "free_f2": "互动地图",
+    "free_f3": "基础房产信息",
+    "free_f4": "每月通讯",
+    "free_f5": "市政府直接联系方式",
+    "free_f6": "完整PDF信息表",
+    "free_f7": "实时提醒",
+    "free_f8": "高清房产照片",
+    "free_cta": "免费开始",
+    "premium_badge": "高级版",
+    "premium_period": "每月 · 第一个月免费",
+    "premium_f1": "包含免费版所有功能",
+    "premium_f2": "市政府直接联系方式",
+    "premium_f3": "完整PDF信息表",
+    "premium_f4": "新房源邮件提醒",
+    "premium_f5": "高清房产照片",
+    "premium_f6": "历史房源记录",
+    "premium_f7": "优先客服支持",
+    "premium_f8": "新房源优先访问",
+    "premium_cta": "开始 — 第1个月免费",
+    "premium_sub": "30天内不收费 · 随时取消",
+    "alert_eyebrow": "不错过任何信息",
+    "alert_title": "获取新房源提醒",
+    "alert_desc": "免费注册。一旦您偏好地区有新房源发布，我们立即通知您。",
+    "alert_placeholder": "您的邮箱...",
+    "alert_btn": "激活提醒",
+    "faq_eyebrow": "常见问题",
+    "faq_title": "您需要了解的一切",
+    "pro_eyebrow": "专业人士网络",
+    "pro_title": "建筑师和建筑公司",
+    "pro_desc": "我们与专门从事意大利村庄房产修缮的专业人士合作。直接联系他们进行实地考察或获取个性化报价。",
+    "pro_join": "您是专业人士并希望加入我们的网络吗？",
+    "pro_join_cta": "联系我们 →",
+    "footer_desc": "意大利村庄房产门户。由我们的AI系统每月自动更新。数据经过核实，直接联系，零中间商。",
+    "footer_nav": "导航",
+    "footer_legal": "法律",
+    "footer_contacts": "联系方式",
+    "footer_privacy": "隐私政策",
+    "footer_terms": "服务条款",
+    "footer_disclaimer": "免责声明",
+    "footer_report": "举报房源",
+    "footer_comune": "您是市政府吗？",
+    "footer_support": "高级支持",
+    "footer_copy": "© 2026 homesfor1euro.com · 2026年6月更新 · 数据仅供参考",
+    "login_title": "欢迎回来",
+    "login_sub": "登录您的homesfor1euro.com账户",
+    "login_email": "邮箱",
+    "login_password": "密码",
+    "login_forgot": "忘记密码？",
+    "login_btn": "登录",
+    "login_footer": "还没有账户？",
+    "login_switch": "注册",
+    "reg_title": "免费开始",
+    "reg_sub": "包含首月高级版 · 无需信用卡",
+    "reg_name": "全名",
+    "reg_email": "邮箱",
+    "reg_password": "密码",
+    "reg_plan": "方案",
+    "reg_free": "免费",
+    "reg_premium": "高级版 — 首月免费，之后1欧元/月",
+    "reg_btn": "创建账户",
+    "reg_footer": "已有账户？",
+    "reg_switch": "登录",
+    "status_open": "开放",
+    "status_closing": "即将截止",
+    "status_closed": "已关闭",
+    "card_detail": "详情",
+    "detail_msg": "请直接联系市政府获取更多信息并提交申请。",
+            "unlock_cta": "升级高级版解锁所有详情",
+        "disc_title": "重要提示 — 责任限制",
+        "disc_p1": "<strong>homesfor1euro.com</strong>上的房源信息来自公开来源，并由我们的自动系统定期更新。",
+        "disc_p2": "<strong>数据可能不准确、不完整或已过期。</strong>房源可能随时到期或被撤销，不另行通知。",
+        "disc_p3": "<strong>homesfor1euro.com不对任何错误或遗漏负责。</strong>请始终直接向市政府核实数据，并在采取行动前咨询持证专业人士。",
+        "disc_checklabel": "我已阅读并理解该提示。我知悉这些信息仅供参考。",
+        "disc_hint": "勾选以继续",
+        "disc_btn": "接受并继续",
+        "cookie_text": "我们使用技术性Cookie，并在您同意的情况下使用分析性Cookie。",
+        "cookie_manage": "管理偏好设置",
+        "cookie_reject": "仅必要项",
+        "cookie_accept": "接受全部",
+        "faqs": [
+      [
+        "外国人也可以购买吗？",
+        "是的，该项目对欧盟和非欧盟公民开放。非欧盟买家适用互惠原则。"
+      ],
+      [
+        "除了象征性的1欧元外，实际费用是多少？",
+        "除1欧元象征价格外，还有公证费和行政费用，各市镇不同。我们建议直接联系市政府并委托当地专业人士。"
+      ],
+      [
+        "我有多长时间进行翻修？",
+        "通常12个月提交翻修方案，12-24个月开始施工，购买后3年内完工。"
+      ],
+      [
+        "这个网站真的完全免费吗？",
+        "是的。所有功能——地图、完整房源信息表、PDF、邮件提醒、照片——均免费提供，无需注册即可使用。"
+      ],
+      [
+        "数据多久更新一次？",
+        "我们的AI系统通过直接联系市政府每月自动更新数据。每个房源在发布前都经过核实。"
+      ],
+      [
+        "房产图片准确吗？",
+        "图片来自Google街景，显示村庄区域，不一定是具体房产。图片仅供参考。"
+      ]
+    ]
+  },
+  "ar": {
+    "lang_dir": "rtl",
+    "nav_how": "كيف يعمل",
+    "nav_properties": "العقارات",
+    "nav_plans": "الأسعار",
+    "nav_faq": "الأسئلة الشائعة",
+    "nav_contacts": "اتصل بنا",
+    "nav_login": "تسجيل الدخول",
+    "nav_try": "جرب مجاناً",
+    "hero_eyebrow": "يُحدَّث شهرياً · 77 بلدية · 14 منطقة",
+    "hero_h1": "منزلك<br>في قرية إيطالية<br><span>بيورو واحد</span>",
+    "hero_desc": "جميع العروض النشطة في إيطاليا، محدَّثة تلقائياً كل شهر. خريطة تفاعلية، تنبيهات فورية، بطاقات عقارية كاملة.",
+    "hero_cta1": "استكشف القرى",
+    "hero_cta2": "فعّل التنبيهات المجانية",
+    "stat1": "عقار نشط",
+    "stat2": "منطقة",
+    "stat3": "محدَّث",
+    "badge_sub": "عرض مفتوح · ينتهي 15 يوليو",
+    "how_eyebrow": "العملية",
+    "how_title": "كيفية شراء منزل بيورو واحد",
+    "how_desc": "السعر رمزي، والعملية حقيقية. إليك الخطوات الأربع لتصبح مالكاً لمنزل في قرية إيطالية.",
+    "step1_title": "ابحث عن قريتك",
+    "step1_desc": "استخدم الخريطة والفلاتر للعثور على العقار المناسب. فلترة حسب المنطقة والمساحة وحالة العرض.",
+    "step2_title": "تواصل مع البلدية",
+    "step2_desc": "تتضمن كل بطاقة جهات الاتصال المباشرة للمكتب الفني للبلدية. مع الخطة المميزة تحصل عليها فوراً.",
+    "step3_title": "قدِّم طلبك",
+    "step3_desc": "قم بزيارة العقار وقدِّم مشروع الترميم خلال 6-12 شهراً من الشراء.",
+    "step4_title": "رمِّم واسكن",
+    "step4_desc": "أكمل الأعمال مع الحرفيين المحليين خلال 3 سنوات. القرية تنبعث من جديد، وأنت تمتلك منزلك.",
+    "prop_eyebrow": "العروض النشطة",
+    "prop_title": "تصفح العقارات المتاحة",
+    "search_placeholder": "🔍  ابحث عن بلدية أو منطقة...",
+    "filter_all": "الكل",
+    "filter_open": "مفتوح",
+    "filter_closing": "على وشك الانتهاء",
+    "plans_eyebrow": "الأسعار",
+    "plans_title": "بسيط. شفاف.",
+    "plans_desc": "ابدأ مجاناً. انتقل إلى المميز عندما تكون مستعداً.",
+    "free_badge": "مجاني",
+    "free_period": "للأبد · لا حاجة لبطاقة",
+    "free_f1": "قائمة عروض محدَّثة",
+    "free_f2": "خريطة تفاعلية",
+    "free_f3": "بطاقة عقار أساسية",
+    "free_f4": "نشرة إخبارية شهرية",
+    "free_f5": "جهات اتصال البلدية المباشرة",
+    "free_f6": "بطاقة PDF كاملة",
+    "free_f7": "تنبيهات فورية",
+    "free_f8": "صور عقار عالية الدقة",
+    "free_cta": "ابدأ مجاناً",
+    "premium_badge": "مميز",
+    "premium_period": "شهرياً · الشهر الأول مجاني",
+    "premium_f1": "كل ما في الخطة المجانية",
+    "premium_f2": "جهات اتصال البلدية المباشرة",
+    "premium_f3": "بطاقة PDF كاملة",
+    "premium_f4": "تنبيهات بعروض جديدة عبر البريد",
+    "premium_f5": "صور عقار عالية الدقة",
+    "premium_f6": "سجل العروض",
+    "premium_f7": "دعم ذو أولوية",
+    "premium_f8": "وصول مبكر لعروض جديدة",
+    "premium_cta": "ابدأ — الشهر الأول مجاني",
+    "premium_sub": "لا رسوم لمدة 30 يوماً · إلغاء في أي وقت",
+    "alert_eyebrow": "لا تفوِّت شيئاً",
+    "alert_title": "احصل على تنبيهات بالعروض الجديدة",
+    "alert_desc": "اشترك مجاناً. سنُعلمك فور نشر عرض جديد في منطقتك المفضلة.",
+    "alert_placeholder": "بريدك الإلكتروني...",
+    "alert_btn": "فعِّل التنبيهات",
+    "faq_eyebrow": "الأسئلة الشائعة",
+    "faq_title": "كل ما تحتاج معرفته",
+    "pro_eyebrow": "شبكة المحترفين",
+    "pro_title": "مهندسون معماريون وشركات بناء",
+    "pro_desc": "نتعاون مع متخصصين في ترميم العقارات في القرى الإيطالية. تواصل معهم مباشرةً لزيارة الموقع أو عرض سعر.",
+    "pro_join": "هل أنت محترف وتريد الانضمام إلى شبكتنا؟",
+    "pro_join_cta": "راسلنا ←",
+    "footer_desc": "بوابة عقارات القرى الإيطالية. يُحدَّث تلقائياً كل شهر بواسطة نظامنا الذكي.",
+    "footer_nav": "التنقل",
+    "footer_legal": "قانوني",
+    "footer_contacts": "اتصل بنا",
+    "footer_privacy": "سياسة الخصوصية",
+    "footer_terms": "شروط الخدمة",
+    "footer_disclaimer": "إخلاء المسؤولية",
+    "footer_report": "الإبلاغ عن عرض",
+    "footer_comune": "هل أنت بلدية؟",
+    "footer_support": "دعم مميز",
+    "footer_copy": "© 2026 homesfor1euro.com · محدَّث يونيو 2026 · البيانات لأغراض إعلامية",
+    "login_title": "مرحباً بعودتك",
+    "login_sub": "تسجيل الدخول إلى حسابك في homesfor1euro.com",
+    "login_email": "البريد الإلكتروني",
+    "login_password": "كلمة المرور",
+    "login_forgot": "نسيت كلمة المرور؟",
+    "login_btn": "تسجيل الدخول",
+    "login_footer": "ليس لديك حساب؟",
+    "login_switch": "إنشاء حساب",
+    "reg_title": "ابدأ مجاناً",
+    "reg_sub": "الشهر الأول المميز مشمول · لا حاجة لبطاقة",
+    "reg_name": "الاسم الكامل",
+    "reg_email": "البريد الإلكتروني",
+    "reg_password": "كلمة المرور",
+    "reg_plan": "الخطة",
+    "reg_free": "مجاني",
+    "reg_premium": "مميز — الشهر الأول مجاني، ثم 1€/شهر",
+    "reg_btn": "إنشاء حساب",
+    "reg_footer": "هل لديك حساب بالفعل؟",
+    "reg_switch": "تسجيل الدخول",
+    "status_open": "مفتوح",
+    "status_closing": "على وشك الانتهاء",
+    "status_closed": "مغلق",
+    "card_detail": "التفاصيل",
+    "detail_msg": "تواصل مباشرة مع البلدية للحصول على مزيد من المعلومات وتقديم الطلب.",
+            "unlock_cta": "افتح كل التفاصيل مع الخطة المميزة",
+        "disc_title": "تنبيه مهم — تحديد المسؤولية",
+        "disc_p1": "المعلومات المتعلقة بالعروض على <strong>homesfor1euro.com</strong> يتم جمعها من مصادر عامة وتُحدَّث بشكل دوري بواسطة نظامنا الآلي.",
+        "disc_p2": "<strong>قد تكون البيانات غير دقيقة أو غير كاملة أو قديمة.</strong> يمكن أن تنتهي صلاحية العروض أو يتم إلغاؤها في أي وقت دون إشعار مسبق.",
+        "disc_p3": "<strong>لا تتحمل homesfor1euro.com أي مسؤولية</strong> عن الأخطاء أو الإغفالات. تحقق دائماً من البيانات مباشرةً مع البلدية واستشر متخصصاً مرخصاً قبل المتابعة.",
+        "disc_checklabel": "لقد قرأت وفهمت هذا التنبيه. أنا على علم بأن المعلومات إرشادية فقط.",
+        "disc_hint": "ضع علامة للمتابعة",
+        "disc_btn": "أوافق وأستمر",
+        "cookie_text": "نستخدم ملفات تعريف تقنية، وبموافقتك، ملفات تحليلية.",
+        "cookie_manage": "إدارة التفضيلات",
+        "cookie_reject": "الضرورية فقط",
+        "cookie_accept": "قبول الكل",
+        "faqs": [
+      [
+        "هل يمكن للأجانب الشراء أيضاً؟",
+        "نعم، البرنامج مفتوح لمواطني الاتحاد الأوروبي وغير الأوروبيين. لغير الأوروبيين ينطبق مبدأ المعاملة بالمثل."
+      ],
+      [
+        "ما هي التكاليف الحقيقية بخلاف اليورو الرمزي؟",
+        "بالإضافة إلى السعر الرمزي البالغ 1€، هناك رسوم كاتب العدل والإجراءات الإدارية التي تختلف من بلدية إلى أخرى."
+      ],
+      [
+        "كم من الوقت لدي للترميم؟",
+        "عادةً 12 شهراً لتقديم مشروع الترميم، و12-24 شهراً لبدء الأعمال، وإتمامها خلال 3 سنوات من الشراء."
+      ],
+      [
+        "هل الموقع مجاني بالكامل بالفعل؟",
+        "نعم. جميع الميزات — الخريطة، بطاقات العقارات الكاملة، ملفات PDF، تنبيهات البريد الإلكتروني، الصور — مجانية ومتاحة دون الحاجة إلى التسجيل."
+      ],
+      [
+        "كم مرة يتم تحديث البيانات؟",
+        "يُحدِّث نظامنا الذكي البيانات تلقائياً كل شهر من خلال التواصل المباشر مع البلديات."
+      ],
+      [
+        "هل صور العقارات دقيقة؟",
+        "الصور مأخوذة من Google Street View وتُظهر منطقة القرية، وليس بالضرورة العقار المحدد. تُعدّ استرشادية."
+      ]
+    ]
+  }
+};
+// Testi nuovi o corretti (rev2, dicembre 2026). Sovrascrivono quelli del modello di giugno.
+const TESTI = {
+ it: {
+  nav_properties: "Comuni",
+  hero_eyebrow: "Dati verificati sulle fonti ufficiali · dicembre 2026",
+  hero_desc: "Le iniziative «case a 1 euro» dei comuni italiani, controllate una per una sui siti ufficiali. Stato dell'iniziativa, collegamento alla fonte e contatti del comune: gratis e senza registrazione.",
+  hero_cta1: "Esplora i comuni", hero_cta2: "Come funziona",
+  stat1: "iniziative attive", stat2: "regioni", stat3: "ultimo controllo", stat3_val: "dic '26",
+  badge_text: "{n} comuni censiti", badge_sub: "Verificati sui siti ufficiali",
+  how_desc: "Il prezzo è simbolico, il processo è reale. Ecco i quattro passi per diventare proprietario di una casa in un borgo italiano.",
+  step1_desc: "Usa la mappa e i filtri per trovare il comune giusto per te. Ogni scheda indica lo stato dell'iniziativa e la data dell'ultimo controllo.",
+  step2_desc: "Ogni scheda porta alla pagina ufficiale e ai contatti del comune. Il comune è l'unico interlocutore: noi non facciamo intermediazione.",
+  step3_desc: "Visita l'immobile e presenta la domanda secondo le regole del bando: ogni comune ha le sue.",
+  step4_desc: "Rispetta i tempi del bando per progetto e lavori, di solito circa tre anni. Il borgo rinasce, tu hai casa tua.",
+  prop_eyebrow: "Censimento dicembre 2026",
+  prop_title: "I comuni con un'iniziativa «case a 1 euro»",
+  prop_desc: "Ogni scheda è verificata sul sito ufficiale del comune. «Iniziativa attiva»: atti o pagine recenti del comune. «In verifica»: il progetto esiste e stiamo chiedendo al comune se è ancora aperto.",
+  search_placeholder: "Cerca comune o regione…",
+  filter_all: "Tutti", filter_open: "Iniziativa attiva", filter_check: "In verifica", filter_region: "Tutte le regioni",
+  status_open: "Iniziativa attiva", status_check: "In verifica",
+  card_detail: "Dettagli", card_checked: "Verificato il",
+  d_source: "Pagina ufficiale", d_site: "Sito del comune", d_office: "Ufficio", d_email: "Email del comune", d_close: "Chiudi",
+  d_note: "Le informazioni hanno valore indicativo: prima di qualsiasi decisione verifica sempre con il comune.",
+  d_lang: "",
+  disc_title: "Prima di iniziare",
+  disc_p1: "<strong>homesfor1euro.com</strong> raccoglie in un unico posto le iniziative «case a 1 euro» dei comuni italiani e le verifica sui siti ufficiali.",
+  disc_p2: "I bandi però cambiano spesso: le informazioni possono non essere aggiornate o complete e hanno valore indicativo.",
+  disc_p3: "Prima di qualsiasi decisione verifica sempre con il comune e, se serve, chiedi consiglio a un professionista. homesfor1euro.com non risponde di eventuali errori o omissioni.",
+  disc_checklabel: "Ho letto e ho capito.", disc_hint: "", disc_btn: "Entra nel sito",
+  footer_desc: "Il portale indipendente delle case a 1 euro nei borghi italiani. Dati verificati sulle fonti ufficiali, contatti diretti dei comuni, nessun intermediario.",
+  footer_report: "Segnala un bando", footer_comune: "Sei un comune? Scrivici", footer_privacy: "Privacy",
+  footer_copy: "© 2026 homesfor1euro.com · Dati verificati a dicembre 2026 · Informazioni a scopo indicativo",
+  priv_title: "Privacy",
+  priv_body: "<p><strong>Titolare:</strong> Paolo Colombo, Svizzera · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>Il sito non usa cookie di profilazione né statistiche e non raccoglie dati personali. Nel browser restano solo la lingua scelta e la conferma dell'avviso iniziale.</p><p>Per mostrare mappa, icone e caratteri il browser si collega a OpenStreetMap, cdnjs, jsDelivr e Google Fonts, che ricevono il tuo indirizzo IP secondo le loro informative.</p><p>Se ci scrivi, usiamo il tuo indirizzo email solo per risponderti.</p>",
+  faqs: [
+   ["Possono acquistare anche gli stranieri?", "Sì, i bandi sono in genere aperti a cittadini UE ed extra-UE. Per i cittadini extra-UE vale il principio di reciprocità: il loro paese deve consentire agli italiani di acquistare immobili alle stesse condizioni."],
+   ["Quali sono i costi reali oltre all'euro simbolico?", "Spese notarili e imposte, spesso una cauzione o fideiussione (in genere tra 1'000 e 5'000 euro) e naturalmente i lavori di ristrutturazione. Ogni comune ha le sue condizioni: leggi sempre il bando."],
+   ["Quanto tempo ho per ristrutturare?", "Dipende dal bando. Di solito il progetto va presentato entro 3–12 mesi dall'acquisto e i lavori vanno conclusi entro circa tre anni."],
+   ["Il sito è gratuito? Chi lo gestisce?", "Sì, è gratuito e senza registrazione. È un progetto indipendente: non siamo un'agenzia, non facciamo intermediazione e non riceviamo compensi da comuni o venditori. Il sito è curato con l'aiuto di un assistente AI."],
+   ["Da dove vengono i dati?", "Solo da fonti ufficiali: siti, albi pretori e atti dei comuni, e le risposte che i comuni ci mandano. Ogni scheda riporta la data dell'ultimo controllo e il collegamento alla fonte."],
+   ["Ci sono foto degli immobili?", "Per ora no. Pubblicheremo solo fotografie fornite o autorizzate dai comuni, con la fonte: preferiamo nessuna foto a una foto che non corrisponde."]
+  ]
+ },
+ en: {
+  nav_properties: "Towns",
+  hero_eyebrow: "Checked against official sources · December 2026",
+  hero_desc: "The “1-euro homes” schemes of Italian towns, checked one by one on official websites. Scheme status, link to the source and the town's contacts: free, no sign-up.",
+  hero_cta1: "Explore the towns", hero_cta2: "How it works",
+  stat1: "active schemes", stat2: "regions", stat3: "last check", stat3_val: "Dec '26",
+  badge_text: "{n} towns listed", badge_sub: "Checked on official websites",
+  how_desc: "The price is symbolic, the process is real. Four steps to owning a home in an Italian village.",
+  step1_desc: "Use the map and filters to find the right town. Each listing shows the scheme status and the date of our last check.",
+  step2_desc: "Each listing links to the official page and the town's contacts. The town is your only counterpart: we are not intermediaries.",
+  step3_desc: "Visit the property and apply following the rules of the call: every town has its own.",
+  step4_desc: "Meet the deadlines for the project and the works, usually about three years. The village comes back to life, and you have your home.",
+  prop_eyebrow: "Census, December 2026",
+  prop_title: "Towns with a “1-euro homes” scheme",
+  prop_desc: "Every listing is checked on the town's official website. “Active scheme”: recent documents or pages from the town. “Being checked”: the scheme exists and we are asking the town whether it is still open.",
+  search_placeholder: "Search town or region…",
+  filter_all: "All", filter_open: "Active scheme", filter_check: "Being checked", filter_region: "All regions",
+  status_open: "Active scheme", status_check: "Being checked",
+  card_detail: "Details", card_checked: "Checked on",
+  d_source: "Official page", d_site: "Town website", d_office: "Office", d_email: "Town email", d_close: "Close",
+  d_note: "This information is indicative: always check with the town before making any decision.",
+  d_lang: "Summary in Italian, as in the official sources.",
+  disc_title: "Before you start",
+  disc_p1: "<strong>homesfor1euro.com</strong> gathers the “1-euro homes” schemes of Italian towns in one place and checks them on official websites.",
+  disc_p2: "Calls change often, though: the information may be out of date or incomplete and is for guidance only.",
+  disc_p3: "Always check with the town before any decision and, if needed, ask a professional. homesfor1euro.com is not liable for errors or omissions.",
+  disc_checklabel: "I have read and understood.", disc_hint: "", disc_btn: "Enter the site",
+  footer_desc: "The independent portal for 1-euro homes in Italian villages. Data checked against official sources, direct town contacts, no intermediaries.",
+  footer_report: "Report a call", footer_comune: "Are you a town? Write to us", footer_privacy: "Privacy",
+  footer_copy: "© 2026 homesfor1euro.com · Data checked in December 2026 · For guidance only",
+  priv_title: "Privacy",
+  priv_body: "<p><strong>Controller:</strong> Paolo Colombo, Switzerland · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>The site uses no profiling cookies or analytics and collects no personal data. Your browser only stores your language and your confirmation of the opening notice.</p><p>To show the map, icons and fonts your browser connects to OpenStreetMap, cdnjs, jsDelivr and Google Fonts, which receive your IP address under their own policies.</p><p>If you write to us, we use your email address only to reply.</p>",
+  faqs: [
+   ["Can foreigners buy?", "Yes, calls are generally open to EU and non-EU citizens. For non-EU citizens the reciprocity principle applies: their country must allow Italians to buy property on the same terms."],
+   ["What are the real costs beyond the symbolic euro?", "Notary fees and taxes, often a deposit or guarantee (usually 1,000 to 5,000 euros) and of course the renovation. Every town has its own conditions: always read the call."],
+   ["How long do I have to renovate?", "It depends on the call. Usually the project must be filed within 3–12 months of purchase and the works completed within about three years."],
+   ["Is the site free? Who runs it?", "Yes, it is free and needs no sign-up. It is an independent project: we are not an agency, we do not act as intermediaries and we receive no fees from towns or sellers. The site is maintained with the help of an AI assistant."],
+   ["Where does the data come from?", "Only from official sources: town websites, official notice boards and documents, and the replies towns send us. Each listing shows the date of the last check and a link to the source."],
+   ["Are there photos of the properties?", "Not yet. We will only publish photos supplied or authorised by the towns, with credit: we prefer no photo to a photo that does not match."]
+  ]
+ },
+ de: {
+  nav_properties: "Gemeinden",
+  hero_eyebrow: "Anhand amtlicher Quellen geprüft · Dezember 2026",
+  hero_desc: "Die „Häuser für 1 Euro“ der italienischen Gemeinden, einzeln auf den offiziellen Websites geprüft. Stand der Initiative, Link zur Quelle und Kontakt der Gemeinde: kostenlos, ohne Anmeldung.",
+  hero_cta1: "Gemeinden entdecken", hero_cta2: "So funktioniert's",
+  stat1: "aktive Initiativen", stat2: "Regionen", stat3: "letzte Prüfung", stat3_val: "Dez. '26",
+  badge_text: "{n} Gemeinden erfasst", badge_sub: "Auf offiziellen Websites geprüft",
+  how_desc: "Der Preis ist symbolisch, das Verfahren ist echt. In vier Schritten zum eigenen Haus in einem italienischen Dorf.",
+  step1_desc: "Finden Sie mit Karte und Filtern die passende Gemeinde. Jeder Eintrag zeigt den Stand der Initiative und das Datum unserer letzten Prüfung.",
+  step2_desc: "Jeder Eintrag verweist auf die offizielle Seite und die Kontakte der Gemeinde. Ihr einziger Ansprechpartner ist die Gemeinde: Wir vermitteln nicht.",
+  step3_desc: "Besichtigen Sie die Immobilie und bewerben Sie sich nach den Regeln der Ausschreibung: Jede Gemeinde hat ihre eigenen.",
+  step4_desc: "Halten Sie die Fristen für Projekt und Bauarbeiten ein, meist etwa drei Jahre. Das Dorf lebt auf, und Sie haben Ihr Zuhause.",
+  prop_eyebrow: "Erhebung Dezember 2026",
+  prop_title: "Gemeinden mit einer „1-Euro-Häuser“-Initiative",
+  prop_desc: "Jeder Eintrag ist auf der offiziellen Website der Gemeinde geprüft. „Aktive Initiative“: aktuelle Unterlagen oder Seiten der Gemeinde. „In Prüfung“: Das Projekt existiert, wir fragen bei der Gemeinde nach, ob es noch offen ist.",
+  search_placeholder: "Gemeinde oder Region suchen…",
+  filter_all: "Alle", filter_open: "Aktive Initiative", filter_check: "In Prüfung", filter_region: "Alle Regionen",
+  status_open: "Aktive Initiative", status_check: "In Prüfung",
+  card_detail: "Details", card_checked: "Geprüft am",
+  d_source: "Offizielle Seite", d_site: "Website der Gemeinde", d_office: "Amt", d_email: "E-Mail der Gemeinde", d_close: "Schliessen",
+  d_note: "Die Angaben sind unverbindlich: Klären Sie vor jeder Entscheidung alles mit der Gemeinde.",
+  d_lang: "Zusammenfassung auf Italienisch, wie in den amtlichen Quellen.",
+  disc_title: "Bevor Sie beginnen",
+  disc_p1: "<strong>homesfor1euro.com</strong> fasst die „1-Euro-Häuser“-Initiativen italienischer Gemeinden an einem Ort zusammen und prüft sie auf den offiziellen Websites.",
+  disc_p2: "Ausschreibungen ändern sich jedoch oft: Die Angaben können veraltet oder unvollständig sein und sind unverbindlich.",
+  disc_p3: "Klären Sie vor jeder Entscheidung alles mit der Gemeinde und holen Sie bei Bedarf fachlichen Rat ein. homesfor1euro.com haftet nicht für Fehler oder Auslassungen.",
+  disc_checklabel: "Ich habe es gelesen und verstanden.", disc_hint: "", disc_btn: "Zur Website",
+  footer_desc: "Das unabhängige Portal für 1-Euro-Häuser in italienischen Dörfern. Anhand amtlicher Quellen geprüft, direkte Kontakte zu den Gemeinden, keine Vermittler.",
+  footer_report: "Ausschreibung melden", footer_comune: "Sind Sie eine Gemeinde? Schreiben Sie uns", footer_privacy: "Datenschutz",
+  footer_copy: "© 2026 homesfor1euro.com · Geprüft im Dezember 2026 · Angaben ohne Gewähr",
+  priv_title: "Datenschutz",
+  priv_body: "<p><strong>Verantwortlich:</strong> Paolo Colombo, Schweiz · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>Die Website verwendet keine Profiling-Cookies und keine Statistik und erhebt keine personenbezogenen Daten. Im Browser werden nur die gewählte Sprache und die Bestätigung des Hinweises gespeichert.</p><p>Für Karte, Symbole und Schriften verbindet sich Ihr Browser mit OpenStreetMap, cdnjs, jsDelivr und Google Fonts, die Ihre IP-Adresse gemäss ihren eigenen Datenschutzerklärungen erhalten.</p><p>Wenn Sie uns schreiben, verwenden wir Ihre E-Mail-Adresse nur für die Antwort.</p>",
+  faqs: [
+   ["Können auch Ausländer kaufen?", "Ja, die Ausschreibungen stehen meist EU- und Nicht-EU-Bürgern offen. Für Nicht-EU-Bürger gilt das Gegenseitigkeitsprinzip: Ihr Land muss Italienern den Immobilienkauf zu gleichen Bedingungen erlauben."],
+   ["Welche Kosten kommen zum symbolischen Euro hinzu?", "Notar und Steuern, oft eine Kaution oder Bürgschaft (meist 1'000 bis 5'000 Euro) und natürlich die Renovierung. Jede Gemeinde hat eigene Bedingungen: Lesen Sie immer die Ausschreibung."],
+   ["Wie viel Zeit habe ich für die Renovierung?", "Das hängt von der Ausschreibung ab. Meist ist das Projekt innerhalb von 3–12 Monaten nach dem Kauf einzureichen und die Arbeiten sind in etwa drei Jahren abzuschliessen."],
+   ["Ist die Website kostenlos? Wer betreibt sie?", "Ja, kostenlos und ohne Anmeldung. Es ist ein unabhängiges Projekt: Wir sind keine Agentur, vermitteln nicht und erhalten kein Geld von Gemeinden oder Verkäufern. Die Website wird mit Hilfe eines KI-Assistenten gepflegt."],
+   ["Woher stammen die Daten?", "Nur aus amtlichen Quellen: Websites, amtliche Anschlagtafeln und Unterlagen der Gemeinden sowie deren Antworten an uns. Jeder Eintrag nennt das Datum der letzten Prüfung und verlinkt die Quelle."],
+   ["Gibt es Fotos der Immobilien?", "Noch nicht. Wir veröffentlichen nur Fotos, die die Gemeinden liefern oder freigeben, mit Quellenangabe: lieber kein Foto als ein falsches."]
+  ]
+ },
+ zh: {
+  nav_properties: "市镇",
+  hero_eyebrow: "依据官方来源核实 · 2026年12月",
+  hero_desc: "意大利各市镇的“1欧元房屋”计划，逐一在官方网站上核实。计划状态、来源链接和市镇联系方式：免费，无需注册。",
+  hero_cta1: "浏览市镇", hero_cta2: "如何运作",
+  stat1: "进行中的计划", stat2: "大区", stat3: "最近核实", stat3_val: "2026年12月",
+  badge_text: "已收录 {n} 个市镇", badge_sub: "已在官方网站核实",
+  how_desc: "价格是象征性的，流程是真实的。四个步骤，拥有意大利小镇的一栋房子。",
+  step1_desc: "使用地图和筛选找到合适的市镇。每条信息都标明计划状态和我们最近一次核实的日期。",
+  step2_desc: "每条信息都链接到官方页面和市镇联系方式。市镇是您唯一的对接方：我们不做中介。",
+  step3_desc: "实地查看房屋，并按招标规则提交申请：每个市镇的规则都不同。",
+  step4_desc: "遵守招标规定的设计和施工期限，通常约三年。小镇重获生机，您也有了自己的家。",
+  prop_eyebrow: "2026年12月普查",
+  prop_title: "开展“1欧元房屋”计划的市镇",
+  prop_desc: "每条信息均在市镇官网核实。“计划进行中”：市镇近期的文件或页面。“核实中”：计划存在，我们正在向市镇确认是否仍在开放。",
+  search_placeholder: "搜索市镇或大区…",
+  filter_all: "全部", filter_open: "计划进行中", filter_check: "核实中", filter_region: "所有大区",
+  status_open: "计划进行中", status_check: "核实中",
+  card_detail: "详情", card_checked: "核实日期",
+  d_source: "官方页面", d_site: "市镇网站", d_office: "办公室", d_email: "市镇邮箱", d_close: "关闭",
+  d_note: "以上信息仅供参考：做任何决定前，请务必向市镇核实。",
+  d_lang: "摘要为意大利语，与官方来源一致。",
+  disc_title: "开始之前",
+  disc_p1: "<strong>homesfor1euro.com</strong> 将意大利各市镇的“1欧元房屋”计划汇集在一处，并在官方网站上核实。",
+  disc_p2: "但招标经常变化：信息可能不是最新或不完整，仅供参考。",
+  disc_p3: "做任何决定前，请务必向市镇核实，必要时咨询专业人士。homesfor1euro.com 不对任何错误或遗漏负责。",
+  disc_checklabel: "我已阅读并理解。", disc_hint: "", disc_btn: "进入网站",
+  footer_desc: "意大利小镇1欧元房屋的独立门户。数据依据官方来源核实，直接联系市镇，没有中介。",
+  footer_report: "报告招标", footer_comune: "您是市镇？请联系我们", footer_privacy: "隐私",
+  footer_copy: "© 2026 homesfor1euro.com · 数据核实于2026年12月 · 仅供参考",
+  priv_title: "隐私",
+  priv_body: "<p><strong>负责人：</strong>Paolo Colombo，瑞士 · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>本网站不使用画像类Cookie或统计工具，不收集个人数据。浏览器中只保存您选择的语言和对开场提示的确认。</p><p>为显示地图、图标和字体，您的浏览器会连接 OpenStreetMap、cdnjs、jsDelivr 和 Google Fonts，它们会按照各自的政策接收您的IP地址。</p><p>如果您给我们写信，我们只会用您的邮箱回复您。</p>",
+  faqs: [
+   ["外国人可以购买吗？", "可以，招标一般向欧盟和非欧盟公民开放。对非欧盟公民适用对等原则：其国家须允许意大利人以同等条件购买房产。"],
+   ["除了象征性的1欧元，还有哪些实际费用？", "公证费和税费，通常还需押金或担保（一般为1000至5000欧元），当然还有翻修费用。每个市镇条件不同：请务必阅读招标文件。"],
+   ["翻修有多长时间？", "视招标而定。通常须在购买后3至12个月内提交设计方案，并在约三年内完工。"],
+   ["网站免费吗？由谁运营？", "是的，免费且无需注册。这是一个独立项目：我们不是中介机构，不做中介，也不收取市镇或卖方的任何费用。网站在一位AI助手的协助下维护。"],
+   ["数据来自哪里？", "仅来自官方来源：市镇网站、官方公告栏和文件，以及市镇给我们的回复。每条信息都注明最近核实日期和来源链接。"],
+   ["有房屋照片吗？", "暂时没有。我们只发布市镇提供或授权的照片并注明来源：宁可没有照片，也不放不相符的照片。"]
+  ]
+ },
+ ar: {
+  nav_properties: "البلديات",
+  hero_eyebrow: "بيانات موثقة من المصادر الرسمية · ديسمبر 2026",
+  hero_desc: "مبادرات «بيوت بيورو واحد» في البلديات الإيطالية، تم التحقق منها واحدة تلو الأخرى على المواقع الرسمية. حالة المبادرة ورابط المصدر وبيانات الاتصال بالبلدية: مجاناً ودون تسجيل.",
+  hero_cta1: "استكشف البلديات", hero_cta2: "كيف يعمل",
+  stat1: "مبادرات نشطة", stat2: "أقاليم", stat3: "آخر تحقق", stat3_val: "ديسمبر 2026",
+  badge_text: "{n} بلدية مدرجة", badge_sub: "تم التحقق على المواقع الرسمية",
+  how_desc: "السعر رمزي، أما الإجراءات فحقيقية. أربع خطوات لتمتلك بيتاً في قرية إيطالية.",
+  step1_desc: "استخدم الخريطة والمرشحات لتجد البلدية المناسبة. كل بطاقة تبين حالة المبادرة وتاريخ آخر تحقق.",
+  step2_desc: "كل بطاقة تقود إلى الصفحة الرسمية وبيانات الاتصال بالبلدية. البلدية هي جهتك الوحيدة: نحن لسنا وسطاء.",
+  step3_desc: "عاين العقار وقدّم طلبك وفق شروط الإعلان: لكل بلدية شروطها.",
+  step4_desc: "التزم بمواعيد المشروع والأشغال، وهي عادة نحو ثلاث سنوات. تعود القرية إلى الحياة، ويصبح لك بيتك.",
+  prop_eyebrow: "إحصاء ديسمبر 2026",
+  prop_title: "البلديات التي لديها مبادرة «بيوت بيورو واحد»",
+  prop_desc: "كل بطاقة تم التحقق منها على الموقع الرسمي للبلدية. «مبادرة نشطة»: وثائق أو صفحات حديثة للبلدية. «قيد التحقق»: المشروع موجود ونسأل البلدية إن كان لا يزال مفتوحاً.",
+  search_placeholder: "ابحث عن بلدية أو إقليم…",
+  filter_all: "الكل", filter_open: "مبادرة نشطة", filter_check: "قيد التحقق", filter_region: "كل الأقاليم",
+  status_open: "مبادرة نشطة", status_check: "قيد التحقق",
+  card_detail: "التفاصيل", card_checked: "تاريخ التحقق",
+  d_source: "الصفحة الرسمية", d_site: "موقع البلدية", d_office: "المكتب", d_email: "بريد البلدية", d_close: "إغلاق",
+  d_note: "هذه المعلومات استرشادية: تحقق دائماً مع البلدية قبل اتخاذ أي قرار.",
+  d_lang: "الملخص باللغة الإيطالية كما في المصادر الرسمية.",
+  disc_title: "قبل أن تبدأ",
+  disc_p1: "يجمع <strong>homesfor1euro.com</strong> مبادرات «بيوت بيورو واحد» في البلديات الإيطالية في مكان واحد، ويتحقق منها على المواقع الرسمية.",
+  disc_p2: "لكن الإعلانات تتغير كثيراً: قد لا تكون المعلومات محدّثة أو كاملة، وهي للاسترشاد فقط.",
+  disc_p3: "تحقق دائماً مع البلدية قبل أي قرار، واستشر مختصاً عند الحاجة. لا يتحمل homesfor1euro.com مسؤولية أي أخطاء أو سهو.",
+  disc_checklabel: "قرأت وفهمت.", disc_hint: "", disc_btn: "ادخل إلى الموقع",
+  footer_desc: "البوابة المستقلة لبيوت اليورو الواحد في القرى الإيطالية. بيانات موثقة من المصادر الرسمية، اتصال مباشر بالبلديات، بلا وسطاء.",
+  footer_report: "أبلغ عن إعلان", footer_comune: "هل أنت بلدية؟ راسلنا", footer_privacy: "الخصوصية",
+  footer_copy: "© 2026 homesfor1euro.com · تم التحقق في ديسمبر 2026 · معلومات استرشادية",
+  priv_title: "الخصوصية",
+  priv_body: "<p><strong>المسؤول:</strong> Paolo Colombo، سويسرا · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>لا يستخدم الموقع ملفات تعريف الارتباط للتتبع ولا أدوات إحصاء، ولا يجمع بيانات شخصية. يحفظ المتصفح فقط اللغة المختارة وتأكيد الإشعار الأول.</p><p>لعرض الخريطة والأيقونات والخطوط يتصل متصفحك بـ OpenStreetMap وcdnjs وjsDelivr وGoogle Fonts، التي تتلقى عنوان IP الخاص بك وفق سياساتها.</p><p>إذا راسلتنا، نستخدم بريدك الإلكتروني للرد عليك فقط.</p>",
+  faqs: [
+   ["هل يمكن للأجانب الشراء؟", "نعم، الإعلانات مفتوحة عادة لمواطني الاتحاد الأوروبي وغيرهم. ويُطبَّق على غير الأوروبيين مبدأ المعاملة بالمثل: يجب أن يسمح بلدهم للإيطاليين بشراء العقارات بالشروط نفسها."],
+   ["ما التكاليف الحقيقية إلى جانب اليورو الرمزي؟", "أتعاب الكاتب العدل والضرائب، وغالباً تأمين أو كفالة (عادة بين 1000 و5000 يورو)، إضافة طبعاً إلى أعمال الترميم. لكل بلدية شروطها: اقرأ الإعلان دائماً."],
+   ["كم من الوقت لدي للترميم؟", "يتوقف ذلك على الإعلان. عادة يجب تقديم المشروع خلال 3 إلى 12 شهراً من الشراء وإنهاء الأشغال خلال نحو ثلاث سنوات."],
+   ["هل الموقع مجاني؟ ومن يديره؟", "نعم، مجاني ودون تسجيل. إنه مشروع مستقل: لسنا وكالة، ولا نقوم بالوساطة، ولا نتلقى أي مقابل من البلديات أو البائعين. يُدار الموقع بمساعدة مساعد ذكاء اصطناعي."],
+   ["من أين تأتي البيانات؟", "من المصادر الرسمية فقط: مواقع البلديات ولوحات إعلاناتها الرسمية ووثائقها، والردود التي ترسلها إلينا. كل بطاقة تذكر تاريخ آخر تحقق ورابط المصدر."],
+   ["هل توجد صور للعقارات؟", "ليس بعد. سننشر فقط الصور التي تقدمها البلديات أو تأذن بها مع ذكر المصدر: نفضّل عدم وضع صورة على وضع صورة لا تطابق الواقع."]
+  ]
+ }
+};
+for (const l in TESTI) Object.assign(i18nData[l], TESTI[l]);
+
+let currentLang = 'it';
+
+function toggleLangDropdown() {
+  document.getElementById('langDropdown').classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  const switcher = document.querySelector('.lang-switcher');
+  if (switcher && !switcher.contains(e.target)) {
+    document.getElementById('langDropdown').classList.remove('open');
+  }
+});
+const langFlags = {it:'🇮🇹',en:'🇬🇧',de:'🇩🇪',zh:'🇨🇳',ar:'🇸🇦'};
+const langNames = {it:'IT',en:'EN',de:'DE',zh:'ZH',ar:'AR'};
+
+function setLang(lang) {
+  // Apply language palette
+  document.body.setAttribute('data-lang', lang);
+  // Update hero gradient
+  const heroSection = document.querySelector('section:first-of-type');
+  const accentColors = { it: '#D4A843', en: '#c8b560', de: '#e8b800', zh: '#FFD700', ar: '#C9A84C' };
+  if (heroSection) {
+    const gradients = {
+      it: 'linear-gradient(135deg, #111d33 0%, #1B2B4B 55%, #2E4A7A 100%)',
+      en: 'linear-gradient(135deg, #0f2518 0%, #1a3a2a 55%, #2d6a4f 100%)',
+      de: 'linear-gradient(135deg, #0a0a0a 0%, #1c1c1c 50%, #c0392b 100%)',
+      zh: 'linear-gradient(135deg, #5a0000 0%, #8b0000 50%, #c0392b 100%)',
+      ar: 'linear-gradient(135deg, #0d2a18 0%, #1a472a 55%, #2e7d32 100%)'
+    };
+    heroSection.style.background = gradients[lang] || gradients.it;
+  }
+  const eyebrowEl = document.querySelector('.hero-eyebrow');
+  if (eyebrowEl) eyebrowEl.style.color = accentColors[lang] || accentColors.it;
+  const heroSpan = document.querySelector('.hero h1 span');
+  if (heroSpan) heroSpan.style.color = accentColors[lang] || accentColors.it;
+  currentLang = lang;
+  const t = i18nData[lang];
+  document.documentElement.dir = t.lang_dir || 'ltr';
+  document.documentElement.lang = lang;
+  document.getElementById('currentFlag').textContent = langFlags[lang];
+  document.getElementById('currentLang').textContent = langNames[lang];
+  document.getElementById('langDropdown').classList.remove('open');
+  document.querySelectorAll('.lang-option').forEach(o => {
+    o.classList.toggle('active', o.getAttribute('onclick') === "setLang('" + lang + "')");
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+  const si = document.getElementById('searchInput');
+  if (si) si.placeholder = t.search_placeholder;
+  document.getElementById('fAll').textContent = t.filter_all;
+  document.getElementById('fOpen').textContent = t.filter_open;
+  document.getElementById('fCheck').textContent = t.filter_check;
+  fillRegions();
+  updateStats();
+  renderCards();
+  renderFAQ();
+  localStorage.setItem('case1euro_lang', lang);
+}
+
+// ── FILTER STATE ──
+let activeFilter = 'tutti';
+let searchQuery = '';
+
+function stLabel(s){ const t=i18nData[currentLang]; return s==='attivo'?t.status_open:t.status_check; }
+function stClass(s){ return s==='attivo'?'status-open':'status-check'; }
+function fmtData(d){ const [y,m,g]=d.split('-'); return g+'.'+m+'.'+y; }
+function esc(x){ return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderCards();
+}
+function filterCards() {
+  searchQuery = document.getElementById('searchInput').value.toLowerCase();
+  renderCards();
+}
+function fillRegions() {
+  const sel = document.getElementById('regionSelect'); const cur = sel.value;
+  const regs = [...new Set(COMUNI.map(c => c.regione))].sort();
+  sel.innerHTML = `<option value="">${esc(i18nData[currentLang].filter_region)}</option>` + regs.map(r => `<option${r===cur?' selected':''}>${esc(r)}</option>`).join('');
+}
+function updateStats() {
+  document.getElementById('stat-tot').textContent = COMUNI.filter(c => c.stato==='attivo').length;
+  document.getElementById('stat-reg').textContent = new Set(COMUNI.map(c => c.regione)).size;
+  document.getElementById('badgeText').textContent = i18nData[currentLang].badge_text.replace('{n}', COMUNI.length);
+}
+function renderCards() {
+  const reg = document.getElementById('regionSelect').value;
+  const ord = c => (c.stato==='attivo'?0:1);
+  const list = COMUNI.filter(c =>
+      (!searchQuery || c.comune.toLowerCase().includes(searchQuery) || c.regione.toLowerCase().includes(searchQuery)) &&
+      (activeFilter==='tutti' || c.stato===activeFilter) && (!reg || c.regione===reg))
+    .sort((a,b) => ord(a)-ord(b) || a.comune.localeCompare(b.comune));
+  const t = i18nData[currentLang];
+  document.getElementById('cardsGrid').innerHTML = list.map(c => `
+    <div class="card" onclick="showDetail('${esc(c.comune).replace(/'/g,"\\'")}')">
+      <div class="card-cover"><i class="ti ti-home ico"></i>
+        <span class="status-badge ${stClass(c.stato)}">${esc(stLabel(c.stato))}</span>
+        <span class="reg">${esc(c.regione)}</span></div>
+      <div class="card-body">
+        <div class="card-name">${esc(c.comune)}</div>
+        <div class="card-text">${esc(c.testo)}</div>
+        <div class="card-date">${esc(t.card_checked)} ${fmtData(c.verificato)}</div>
+      </div>
+      <div class="card-foot"><span class="card-price">1 €</span>
+        ${esc(t.card_detail)} <i class="ti ti-arrow-right" style="font-size:11px"></i></div>
+    </div>`).join('');
+}
+function showDetail(nome) {
+  const c = COMUNI.find(x => x.comune === nome); const t = i18nData[currentLang];
+  const riga = (l, v) => v ? `<div class="riga"><span class="lbl">${esc(l)}</span>${v}</div>` : '';
+  document.getElementById('detailBox').innerHTML = `
+    <div class="det-head"><span class="status-badge det-badge ${stClass(c.stato)}">${esc(stLabel(c.stato))}</span>
+      <h3>${esc(c.comune)}</h3><div class="reg">${esc(c.regione)} · ${esc(t.card_checked)} ${fmtData(c.verificato)}</div></div>
+    <div class="det-body">
+      <div class="riga">${esc(c.testo)}</div>
+      ${t.d_lang ? `<div class="card-date">${esc(t.d_lang)}</div>` : ''}
+      ${riga(t.d_source, c.fonte ? `<a href="${esc(c.fonte)}" target="_blank" rel="noopener">${esc(c.fonte)}</a>` : '')}
+      ${riga(t.d_site, `<a href="${esc(c.sito)}" target="_blank" rel="noopener">${esc(c.sito.replace(/^https?:\/\//,''))}</a>`)}
+      ${riga(t.d_office, esc(c.ufficio))}
+      ${riga(t.d_email, c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '')}
+      <div class="det-note">${esc(t.d_note)}</div>
+    </div>
+    <div class="det-foot"><button onclick="closeDetail()">${esc(t.d_close)}</button></div>`;
+  document.getElementById('detailOverlay').style.display = 'flex';
+}
+function closeDetail(){ document.getElementById('detailOverlay').style.display = 'none'; }
+
+// ── FAQ ──
+function renderFAQ() {
+  const faqData = i18nData[currentLang].faqs;
+  document.getElementById('faqList').innerHTML = faqData.map((f,i) => `
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(0,this)">${f[0]}<i class="ti ti-chevron-down"></i></button>
+      <div class="faq-a" id="faq-${i}">${f[1]}</div>
+    </div>
+  `).join('');
+}
+function toggleFaq(i, btn) {
+  const a = document.getElementById('faq-'+i);
+  const open = a.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(x => x.classList.remove('open'));
+  document.querySelectorAll('.faq-q').forEach(x => x.classList.remove('open'));
+  if (!open) { a.classList.add('open'); btn.classList.add('open'); }
+}
+
+// ── DISCLAIMER ──
+function toggleDisclaimer() {
+  const ok = document.getElementById('disclaimerCheck').checked;
+  const btn = document.getElementById('btnDisclaimer');
+  btn.disabled = !ok; btn.classList.toggle('ready', ok);
+}
+function acceptDisclaimer() {
+  if (!document.getElementById('disclaimerCheck').checked) return;
+  sessionStorage.setItem('case1euro_disclaimer', '1');
+  document.getElementById('disclaimerOverlay').style.display = 'none';
+}
+function showDisclaimerAgain() {
+  document.getElementById('disclaimerCheck').checked = false; toggleDisclaimer();
+  document.getElementById('disclaimerOverlay').style.display = 'flex';
+}
+function openPrivacy() { document.getElementById('privacyOverlay').style.display = 'flex'; }
+
+// ── HERO MAP ──
+function initHeroMap() {
+  const map = L.map('heroMap', { zoomControl: false, scrollWheelZoom: false, dragging: false }).setView([41.5, 13.5], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap', maxZoom: 18
+  }).addTo(map);
+  COMUNI.filter(c => c.lat).forEach(c => {
+    const color = c.stato === 'attivo' ? '#3B6D11' : '#C49A2C';
+    const m = L.circleMarker([c.lat, c.lng], { radius: 7, fillColor: color, color: 'white', weight: 2, opacity: 1, fillOpacity: 0.9 }).addTo(map);
+    m.bindTooltip(c.comune);
+    m.on('click', () => showDetail(c.comune));
+  });
+}
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  // Avviso iniziale: una volta per visita (Paolo, 05.12.2026: tenerlo, ma meno aggressivo)
+  if (!sessionStorage.getItem('case1euro_disclaimer')) document.getElementById('disclaimerOverlay').style.display = 'flex';
+  setLang(localStorage.getItem('case1euro_lang') || 'it');
+  initHeroMap();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDetail(); document.getElementById('privacyOverlay').style.display='none'; } });
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
