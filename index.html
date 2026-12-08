@@ -1304,6 +1304,7 @@ footer { background: var(--p-footer) !important; }
 .card-cover .ico { position:absolute; right:14px; top:12px; font-size:30px; color:rgba(255,255,255,.18); }
 .status-badge.status-open { background:#DFF1E1 !important; color:#1E5B2A !important; box-shadow:none !important; }
 .status-badge.status-check { background:#F5E8C0 !important; color:#8a6512 !important; box-shadow:none !important; }
+.status-badge.status-closed { background:#E6E9EF !important; color:#4a5568 !important; box-shadow:none !important; }
 .status-badge.det-badge { position:static !important; display:inline-block; margin-bottom:.5rem; }
 .card-text { font-size:13px; color:#4a5568; line-height:1.55; margin:.4rem 0 .2rem; }
 .card-date { font-size:11px; color:#8a94a6; }
@@ -2312,7 +2313,7 @@ const TESTI = {
   prop_desc: "Ogni scheda è verificata sul sito ufficiale del comune. «Iniziativa attiva»: atti o pagine recenti del comune. «In verifica»: il progetto esiste e stiamo chiedendo al comune se è ancora aperto.",
   search_placeholder: "Cerca comune o regione…",
   filter_all: "Tutti", filter_open: "Iniziativa attiva", filter_check: "In verifica", filter_region: "Tutte le regioni",
-  status_open: "Iniziativa attiva", status_check: "In verifica",
+  status_open: "Iniziativa attiva", status_check: "In verifica", status_closed: "Bando concluso",
   card_detail: "Dettagli", card_checked: "Verificato il",
   d_source: "Pagina ufficiale", d_site: "Sito del comune", d_office: "Ufficio", d_email: "Email del comune", d_close: "Chiudi",
   d_note: "Le informazioni hanno valore indicativo: prima di qualsiasi decisione verifica sempre con il comune.",
@@ -2353,7 +2354,7 @@ const TESTI = {
   prop_desc: "Every listing is checked on the town's official website. “Active scheme”: recent documents or pages from the town. “Being checked”: the scheme exists and we are asking the town whether it is still open.",
   search_placeholder: "Search town or region…",
   filter_all: "All", filter_open: "Active scheme", filter_check: "Being checked", filter_region: "All regions",
-  status_open: "Active scheme", status_check: "Being checked",
+  status_open: "Active scheme", status_check: "Being checked", status_closed: "Scheme closed",
   card_detail: "Details", card_checked: "Checked on",
   d_source: "Official page", d_site: "Town website", d_office: "Office", d_email: "Town email", d_close: "Close",
   d_note: "This information is indicative: always check with the town before making any decision.",
@@ -2394,7 +2395,7 @@ const TESTI = {
   prop_desc: "Jeder Eintrag ist auf der offiziellen Website der Gemeinde geprüft. „Aktive Initiative“: aktuelle Unterlagen oder Seiten der Gemeinde. „In Prüfung“: Das Projekt existiert, wir fragen bei der Gemeinde nach, ob es noch offen ist.",
   search_placeholder: "Gemeinde oder Region suchen…",
   filter_all: "Alle", filter_open: "Aktive Initiative", filter_check: "In Prüfung", filter_region: "Alle Regionen",
-  status_open: "Aktive Initiative", status_check: "In Prüfung",
+  status_open: "Aktive Initiative", status_check: "In Prüfung", status_closed: "Ausschreibung beendet",
   card_detail: "Details", card_checked: "Geprüft am",
   d_source: "Offizielle Seite", d_site: "Website der Gemeinde", d_office: "Amt", d_email: "E-Mail der Gemeinde", d_close: "Schliessen",
   d_note: "Die Angaben sind unverbindlich: Klären Sie vor jeder Entscheidung alles mit der Gemeinde.",
@@ -2435,7 +2436,7 @@ const TESTI = {
   prop_desc: "每条信息均在市镇官网核实。“计划进行中”：市镇近期的文件或页面。“核实中”：计划存在，我们正在向市镇确认是否仍在开放。",
   search_placeholder: "搜索市镇或大区…",
   filter_all: "全部", filter_open: "计划进行中", filter_check: "核实中", filter_region: "所有大区",
-  status_open: "计划进行中", status_check: "核实中",
+  status_open: "计划进行中", status_check: "核实中", status_closed: "已结束",
   card_detail: "详情", card_checked: "核实日期",
   d_source: "官方页面", d_site: "市镇网站", d_office: "办公室", d_email: "市镇邮箱", d_close: "关闭",
   d_note: "以上信息仅供参考：做任何决定前，请务必向市镇核实。",
@@ -2476,7 +2477,7 @@ const TESTI = {
   prop_desc: "كل بطاقة تم التحقق منها على الموقع الرسمي للبلدية. «مبادرة نشطة»: وثائق أو صفحات حديثة للبلدية. «قيد التحقق»: المشروع موجود ونسأل البلدية إن كان لا يزال مفتوحاً.",
   search_placeholder: "ابحث عن بلدية أو إقليم…",
   filter_all: "الكل", filter_open: "مبادرة نشطة", filter_check: "قيد التحقق", filter_region: "كل الأقاليم",
-  status_open: "مبادرة نشطة", status_check: "قيد التحقق",
+  status_open: "مبادرة نشطة", status_check: "قيد التحقق", status_closed: "انتهى الإعلان",
   card_detail: "التفاصيل", card_checked: "تاريخ التحقق",
   d_source: "الصفحة الرسمية", d_site: "موقع البلدية", d_office: "المكتب", d_email: "بريد البلدية", d_close: "إغلاق",
   d_note: "هذه المعلومات استرشادية: تحقق دائماً مع البلدية قبل اتخاذ أي قرار.",
@@ -2571,8 +2572,8 @@ function setLang(lang) {
 let activeFilter = 'tutti';
 let searchQuery = '';
 
-function stLabel(s){ const t=i18nData[currentLang]; return s==='attivo'?t.status_open:t.status_check; }
-function stClass(s){ return s==='attivo'?'status-open':'status-check'; }
+function stLabel(s){ const t=i18nData[currentLang]; return s==='attivo'?t.status_open:s==='concluso'?t.status_closed:t.status_check; }
+function stClass(s){ return s==='attivo'?'status-open':s==='concluso'?'status-closed':'status-check'; }
 function fmtData(d){ const [y,m,g]=d.split('-'); return g+'.'+m+'.'+y; }
 function esc(x){ return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
@@ -2598,7 +2599,7 @@ function updateStats() {
 }
 function renderCards() {
   const reg = document.getElementById('regionSelect').value;
-  const ord = c => (c.stato==='attivo'?0:1);
+  const ord = c => (c.stato==='attivo'?0:c.stato==='concluso'?2:1);
   const list = COMUNI.filter(c =>
       (!searchQuery || c.comune.toLowerCase().includes(searchQuery) || c.regione.toLowerCase().includes(searchQuery)) &&
       (activeFilter==='tutti' || c.stato===activeFilter) && (!reg || c.regione===reg))
@@ -2680,7 +2681,7 @@ function initHeroMap() {
     attribution: '© OpenStreetMap', maxZoom: 18
   }).addTo(map);
   COMUNI.filter(c => c.lat).forEach(c => {
-    const color = c.stato === 'attivo' ? '#3B6D11' : '#C49A2C';
+    const color = c.stato === 'attivo' ? '#3B6D11' : c.stato === 'concluso' ? '#8A94A6' : '#C49A2C';
     const m = L.circleMarker([c.lat, c.lng], { radius: 7, fillColor: color, color: 'white', weight: 2, opacity: 1, fillOpacity: 0.9 }).addTo(map);
     m.bindTooltip(c.comune);
     m.on('click', () => showDetail(c.comune));
