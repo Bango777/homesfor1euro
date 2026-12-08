@@ -1321,6 +1321,16 @@ footer { background: var(--p-footer) !important; }
 .det-note { font-size:12px; color:#8a6512; background:#FBF4E2; border-radius:10px; padding:.7rem .9rem; margin-top:1rem; }
 .det-foot { padding:0 1.5rem 1.25rem; text-align:right; }
 .det-foot button { background:#1B2B4B; color:#fff; border:none; border-radius:20px; padding:8px 20px; cursor:pointer; font-weight:600; }
+/* rev3 (08.12.2026, Paolo: "il bottone della lingua quasi non si vede") */
+.lang-btn { background:#D4A843 !important; color:#1B2B4B !important; border:none !important; border-radius:20px !important;
+  font-size:14px !important; font-weight:700 !important; padding:8px 16px !important; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+.lang-btn:hover { background:#E6BE5C !important; }
+.lang-btn .ti { color:#1B2B4B; }
+.lang-btn .lang-flag { display:none; }  /* su Windows le bandiere emoji escono come lettere (IT IT) */
+.lang-btn::before { content:'🌐'; font-size:16px; }
+@media (max-width:600px) { nav { padding-left:12px !important; padding-right:12px !important; }
+  .nav-logo { font-size:17px !important; gap:6px !important; } .nav-logo img { height:34px !important; }
+  .lang-switcher { margin-left:6px; } .lang-btn { padding:6px 10px !important; font-size:13px !important; } }
 </style>
 </head>
 <body data-lang="it">
@@ -2316,7 +2326,7 @@ const TESTI = {
   footer_report: "Segnala un bando", footer_comune: "Sei un comune? Scrivici", footer_privacy: "Privacy",
   footer_copy: "© 2026 homesfor1euro.com · Dati verificati a dicembre 2026 · Informazioni a scopo indicativo",
   priv_title: "Privacy",
-  priv_body: "<p><strong>Titolare:</strong> Paolo Colombo, Svizzera · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>Il sito non usa cookie di profilazione né statistiche e non raccoglie dati personali. Nel browser restano solo la lingua scelta e la conferma dell'avviso iniziale.</p><p>Per mostrare mappa, icone e caratteri il browser si collega a OpenStreetMap, cdnjs, jsDelivr e Google Fonts, che ricevono il tuo indirizzo IP secondo le loro informative.</p><p>Se ci scrivi, usiamo il tuo indirizzo email solo per risponderti.</p>",
+  priv_body: "<p><strong>Titolare:</strong> Paolo Colombo, Svizzera · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>Il sito non usa cookie e non raccoglie dati personali. Conta le visite in forma anonima con GoatCounter (senza cookie, senza indirizzo IP salvato). Nel browser restano solo la lingua scelta e la conferma dell'avviso iniziale.</p><p>Per mostrare mappa, icone e caratteri il browser si collega a OpenStreetMap, cdnjs, jsDelivr e Google Fonts, che ricevono il tuo indirizzo IP secondo le loro informative.</p><p>Se ci scrivi, usiamo il tuo indirizzo email solo per risponderti.</p>",
   faqs: [
    ["Possono acquistare anche gli stranieri?", "Sì, i bandi sono in genere aperti a cittadini UE ed extra-UE. Per i cittadini extra-UE vale il principio di reciprocità: il loro paese deve consentire agli italiani di acquistare immobili alle stesse condizioni."],
    ["Quali sono i costi reali oltre all'euro simbolico?", "Spese notarili e imposte, spesso una cauzione o fideiussione (in genere tra 1'000 e 5'000 euro) e naturalmente i lavori di ristrutturazione. Ogni comune ha le sue condizioni: leggi sempre il bando."],
@@ -2357,7 +2367,7 @@ const TESTI = {
   footer_report: "Report a call", footer_comune: "Are you a town? Write to us", footer_privacy: "Privacy",
   footer_copy: "© 2026 homesfor1euro.com · Data checked in December 2026 · For guidance only",
   priv_title: "Privacy",
-  priv_body: "<p><strong>Controller:</strong> Paolo Colombo, Switzerland · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>The site uses no profiling cookies or analytics and collects no personal data. Your browser only stores your language and your confirmation of the opening notice.</p><p>To show the map, icons and fonts your browser connects to OpenStreetMap, cdnjs, jsDelivr and Google Fonts, which receive your IP address under their own policies.</p><p>If you write to us, we use your email address only to reply.</p>",
+  priv_body: "<p><strong>Controller:</strong> Paolo Colombo, Switzerland · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>The site uses no cookies and collects no personal data. It counts visits anonymously with GoatCounter (no cookies, no stored IP address). Your browser only stores your language and your confirmation of the opening notice.</p><p>To show the map, icons and fonts your browser connects to OpenStreetMap, cdnjs, jsDelivr and Google Fonts, which receive your IP address under their own policies.</p><p>If you write to us, we use your email address only to reply.</p>",
   faqs: [
    ["Can foreigners buy?", "Yes, calls are generally open to EU and non-EU citizens. For non-EU citizens the reciprocity principle applies: their country must allow Italians to buy property on the same terms."],
    ["What are the real costs beyond the symbolic euro?", "Notary fees and taxes, often a deposit or guarantee (usually 1,000 to 5,000 euros) and of course the renovation. Every town has its own conditions: always read the call."],
@@ -2398,7 +2408,7 @@ const TESTI = {
   footer_report: "Ausschreibung melden", footer_comune: "Sind Sie eine Gemeinde? Schreiben Sie uns", footer_privacy: "Datenschutz",
   footer_copy: "© 2026 homesfor1euro.com · Geprüft im Dezember 2026 · Angaben ohne Gewähr",
   priv_title: "Datenschutz",
-  priv_body: "<p><strong>Verantwortlich:</strong> Paolo Colombo, Schweiz · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>Die Website verwendet keine Profiling-Cookies und keine Statistik und erhebt keine personenbezogenen Daten. Im Browser werden nur die gewählte Sprache und die Bestätigung des Hinweises gespeichert.</p><p>Für Karte, Symbole und Schriften verbindet sich Ihr Browser mit OpenStreetMap, cdnjs, jsDelivr und Google Fonts, die Ihre IP-Adresse gemäss ihren eigenen Datenschutzerklärungen erhalten.</p><p>Wenn Sie uns schreiben, verwenden wir Ihre E-Mail-Adresse nur für die Antwort.</p>",
+  priv_body: "<p><strong>Verantwortlich:</strong> Paolo Colombo, Schweiz · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>Die Website verwendet keine Cookies und erhebt keine personenbezogenen Daten. Besuche werden anonym mit GoatCounter gezählt (ohne Cookies, ohne Speicherung der IP-Adresse). Im Browser werden nur die gewählte Sprache und die Bestätigung des Hinweises gespeichert.</p><p>Für Karte, Symbole und Schriften verbindet sich Ihr Browser mit OpenStreetMap, cdnjs, jsDelivr und Google Fonts, die Ihre IP-Adresse gemäss ihren eigenen Datenschutzerklärungen erhalten.</p><p>Wenn Sie uns schreiben, verwenden wir Ihre E-Mail-Adresse nur für die Antwort.</p>",
   faqs: [
    ["Können auch Ausländer kaufen?", "Ja, die Ausschreibungen stehen meist EU- und Nicht-EU-Bürgern offen. Für Nicht-EU-Bürger gilt das Gegenseitigkeitsprinzip: Ihr Land muss Italienern den Immobilienkauf zu gleichen Bedingungen erlauben."],
    ["Welche Kosten kommen zum symbolischen Euro hinzu?", "Notar und Steuern, oft eine Kaution oder Bürgschaft (meist 1'000 bis 5'000 Euro) und natürlich die Renovierung. Jede Gemeinde hat eigene Bedingungen: Lesen Sie immer die Ausschreibung."],
@@ -2439,7 +2449,7 @@ const TESTI = {
   footer_report: "报告招标", footer_comune: "您是市镇？请联系我们", footer_privacy: "隐私",
   footer_copy: "© 2026 homesfor1euro.com · 数据核实于2026年12月 · 仅供参考",
   priv_title: "隐私",
-  priv_body: "<p><strong>负责人：</strong>Paolo Colombo，瑞士 · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>本网站不使用画像类Cookie或统计工具，不收集个人数据。浏览器中只保存您选择的语言和对开场提示的确认。</p><p>为显示地图、图标和字体，您的浏览器会连接 OpenStreetMap、cdnjs、jsDelivr 和 Google Fonts，它们会按照各自的政策接收您的IP地址。</p><p>如果您给我们写信，我们只会用您的邮箱回复您。</p>",
+  priv_body: "<p><strong>负责人：</strong>Paolo Colombo，瑞士 · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>本网站不使用Cookie，不收集个人数据。网站通过 GoatCounter 匿名统计访问量（不使用Cookie，不保存IP地址）。浏览器中只保存您选择的语言和对开场提示的确认。</p><p>为显示地图、图标和字体，您的浏览器会连接 OpenStreetMap、cdnjs、jsDelivr 和 Google Fonts，它们会按照各自的政策接收您的IP地址。</p><p>如果您给我们写信，我们只会用您的邮箱回复您。</p>",
   faqs: [
    ["外国人可以购买吗？", "可以，招标一般向欧盟和非欧盟公民开放。对非欧盟公民适用对等原则：其国家须允许意大利人以同等条件购买房产。"],
    ["除了象征性的1欧元，还有哪些实际费用？", "公证费和税费，通常还需押金或担保（一般为1000至5000欧元），当然还有翻修费用。每个市镇条件不同：请务必阅读招标文件。"],
@@ -2480,7 +2490,7 @@ const TESTI = {
   footer_report: "أبلغ عن إعلان", footer_comune: "هل أنت بلدية؟ راسلنا", footer_privacy: "الخصوصية",
   footer_copy: "© 2026 homesfor1euro.com · تم التحقق في ديسمبر 2026 · معلومات استرشادية",
   priv_title: "الخصوصية",
-  priv_body: "<p><strong>المسؤول:</strong> Paolo Colombo، سويسرا · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>لا يستخدم الموقع ملفات تعريف الارتباط للتتبع ولا أدوات إحصاء، ولا يجمع بيانات شخصية. يحفظ المتصفح فقط اللغة المختارة وتأكيد الإشعار الأول.</p><p>لعرض الخريطة والأيقونات والخطوط يتصل متصفحك بـ OpenStreetMap وcdnjs وjsDelivr وGoogle Fonts، التي تتلقى عنوان IP الخاص بك وفق سياساتها.</p><p>إذا راسلتنا، نستخدم بريدك الإلكتروني للرد عليك فقط.</p>",
+  priv_body: "<p><strong>المسؤول:</strong> Paolo Colombo، سويسرا · <a href='mailto:info@homesfor1euro.com'>info@homesfor1euro.com</a></p><p>لا يستخدم الموقع ملفات تعريف الارتباط ولا يجمع بيانات شخصية. يحصي الزيارات بشكل مجهول عبر GoatCounter (بدون ملفات تعريف الارتباط وبدون حفظ عنوان IP). يحفظ المتصفح فقط اللغة المختارة وتأكيد الإشعار الأول.</p><p>لعرض الخريطة والأيقونات والخطوط يتصل متصفحك بـ OpenStreetMap وcdnjs وjsDelivr وGoogle Fonts، التي تتلقى عنوان IP الخاص بك وفق سياساتها.</p><p>إذا راسلتنا، نستخدم بريدك الإلكتروني للرد عليك فقط.</p>",
   faqs: [
    ["هل يمكن للأجانب الشراء؟", "نعم، الإعلانات مفتوحة عادة لمواطني الاتحاد الأوروبي وغيرهم. ويُطبَّق على غير الأوروبيين مبدأ المعاملة بالمثل: يجب أن يسمح بلدهم للإيطاليين بشراء العقارات بالشروط نفسها."],
    ["ما التكاليف الحقيقية إلى جانب اليورو الرمزي؟", "أتعاب الكاتب العدل والضرائب، وغالباً تأمين أو كفالة (عادة بين 1000 و5000 يورو)، إضافة طبعاً إلى أعمال الترميم. لكل بلدية شروطها: اقرأ الإعلان دائماً."],
@@ -2691,5 +2701,5 @@ document.querySelectorAll('.modal-overlay').forEach(o => {
   o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); });
 });
 </script>
-</body>
+<script data-goatcounter="https://homesfor1euro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
 </html>
